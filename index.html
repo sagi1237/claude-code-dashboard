@@ -414,7 +414,7 @@ footer { text-align: center; font-size: 13px; opacity: .7; margin-top: 24px; }
       for (i = 0; i < state.days; i++) {
         var d = new Date(w.start + i * DAY);
         labels.push((d.getMonth() + 1) + "/" + d.getDate());
-        tipFmt.push(d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }));
+        tipFmt.push(d.toLocaleDateString("en-GB", { weekday: "short", month: "short", day: "numeric" }));
         series.push(0);
       }
       cur.forEach(function (x) { series[Math.floor((startOfDay(x.t) - w.start) / DAY)] += x.qty * x.price; });
@@ -475,7 +475,7 @@ footer { text-align: center; font-size: 13px; opacity: .7; margin-top: 24px; }
     });
     var recentHtml = '<ul class="recent">' + order.slice(0, 6).map(function (id) {
       var r = recent[id], d = new Date(r.t);
-      return '<li><span class="t">' + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '</span><span class="p">' + esc(r.lines.join(", ")) +
+      return '<li><span class="t">' + d.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) + '</span><span class="p">' + esc(r.lines.join(", ")) +
         '</span><span class="m">' + money.format(r.sum) + '</span></li>';
     }).join("") + '</ul>';
 
@@ -512,7 +512,7 @@ footer { text-align: center; font-size: 13px; opacity: .7; margin-top: 24px; }
   }
 
   /* ---------- Controls ---------- */
-  $("#today").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  $("#today").textContent = now.toLocaleDateString("en-GB", { weekday: "long", month: "long", day: "numeric" });
 
   $("#ranges").addEventListener("click", function (e) {
     var b = e.target.closest(".chip"); if (!b) return;

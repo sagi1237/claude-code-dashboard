@@ -9,11 +9,11 @@
 <title>The Bakery Shop HR Onboarding</title>
 <meta name="theme-color" content="#FFF6E5">
 <link rel="icon" href="logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Heebo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--brown:#7A4A1E;--espresso:#3E2410;--gold:#C98A2B;--orange:#E08A3C;--cream:#FFF6E5;--teal:#1F6F78;--mint:#D8EEF0;--berry:#B3412F;--line:#EBDDC3;--tab:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--cream);color:var(--espresso);font:500 16px/1.4 Nunito,system-ui,"Segoe UI",sans-serif;padding-bottom:calc(var(--tab) + 110px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--cream);color:var(--espresso);font:500 16px/1.4 Nunito,Heebo,system-ui,"Segoe UI",sans-serif;padding-bottom:calc(var(--tab) + 110px + env(safe-area-inset-bottom))}
 h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
@@ -27,8 +27,8 @@ header{border-bottom:3px solid var(--gold);padding-top:env(safe-area-inset-top)}
 .chip{flex:1 0 auto;min-height:56px;padding:0 22px;border-radius:999px;border:2px solid var(--gold);background:#fff;font-size:18px;font-weight:800;color:var(--brown)}
 .chip[aria-pressed=true]{background:var(--gold);color:var(--espresso)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.kpi{background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:18px;padding:14px;min-width:0}
-.kpi:first-child{border-left-color:var(--brown)}.kpi.bad{border-left-color:var(--berry)}
+.kpi{background:#fff;border:1px solid var(--line);border-inline-start:6px solid var(--gold);border-radius:18px;padding:14px;min-width:0}
+.kpi:first-child{border-inline-start-color:var(--brown)}.kpi.bad{border-inline-start-color:var(--berry)}
 .kpi .l{font-size:14px;font-weight:700;opacity:.8}.kpi .v{font-size:32px;font-weight:800;color:var(--brown);font-variant-numeric:tabular-nums;line-height:1.15}.kpi.bad .v{color:var(--berry)}
 .grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-top:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 2px 0 var(--line);min-width:0}
@@ -41,7 +41,7 @@ header{border-bottom:3px solid var(--gold);padding-top:env(safe-area-inset-top)}
 .bar{height:14px;border-radius:7px;background:var(--cream);overflow:hidden}.bar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--gold),var(--orange))}
 .pct{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
 .acts{display:grid;gap:10px}
-.task{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;border:0;background:var(--cream);text-align:left;font-weight:700;margin-bottom:8px}
+.task{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;border:0;background:var(--cream);text-align:start;font-weight:700;margin-bottom:8px}
 .task .cb{width:28px;height:28px;border-radius:8px;border:3px solid var(--gold);background:#fff;flex:none;display:grid;place-items:center;font-size:18px;color:#fff}
 .task[aria-pressed=true] .cb{background:var(--teal);border-color:var(--teal)}.task[aria-pressed=true] .t{text-decoration:line-through;opacity:.6}
 .task .t{flex:1;min-width:0}.task small{display:block;font-weight:700;opacity:.7}.task .od{color:var(--berry);font-weight:800}
@@ -49,7 +49,7 @@ header{border-bottom:3px solid var(--gold);padding-top:env(safe-area-inset-top)}
 .stage .bar{height:18px}.stage .bar i{background:var(--gold)}
 .soonrow{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-radius:14px;background:var(--cream);font-weight:800;margin-bottom:8px}
 .empty{text-align:center;padding:28px}.empty img{width:160px;max-width:60%}.empty p{font-weight:700;font-size:18px;margin-top:10px}
-.fab{position:fixed;right:16px;bottom:calc(var(--tab) + 16px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;border:0;background:var(--orange);color:var(--espresso);font-size:40px;font-weight:800;box-shadow:0 6px 14px rgba(62,36,16,.35);z-index:20}
+.fab{position:fixed;inset-inline-end:16px;bottom:calc(var(--tab) + 16px + env(safe-area-inset-bottom));width:72px;height:72px;border-radius:50%;border:0;background:var(--orange);color:var(--espresso);font-size:40px;font-weight:800;box-shadow:0 6px 14px rgba(62,36,16,.35);z-index:20}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:3px solid var(--gold);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 nav a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--espresso);font-size:12px;font-weight:800;white-space:nowrap}
 .counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -60,6 +60,7 @@ nav a span{font-size:24px;line-height:1}nav a[aria-current]{color:var(--brown);b
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + 100px);background:var(--teal);color:#fff;padding:14px 22px;border-radius:14px;font-weight:800;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}.toast.show{opacity:1}
 footer{text-align:center;font-size:13px;opacity:.7;margin-top:24px}
 [hidden]{display:none!important}
+#lang{margin-inline-start:auto;flex:none}
 .mode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-weight:800;font-size:14px}.mode .acts2{display:flex;gap:12px;flex-wrap:wrap}
 .note{font-weight:700;font-size:14px;margin-bottom:12px}
 dialog{width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto auto 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:24px 24px 0 0;background:var(--cream);color:var(--espresso);overflow-y:auto}
@@ -67,13 +68,13 @@ dialog::backdrop{background:rgba(62,36,16,.5)}
 dialog h2{font-size:22px;color:var(--brown);margin:0 0 12px}
 dialog form{display:grid;gap:12px}
 dialog label{display:grid;gap:6px;font-weight:800}
-dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;padding:0 14px;border-radius:16px;border:2px solid var(--gold);background:#fff;color:inherit;font:700 18px Nunito,system-ui,sans-serif}
+dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;padding:0 14px;border-radius:16px;border:2px solid var(--gold);background:#fff;color:inherit;font:700 18px Nunito,Heebo,system-ui,sans-serif}
 .err{color:var(--berry);font-weight:800}.err:empty{display:none}
 .btn:disabled{opacity:.5;cursor:wait}
 .week{grid-column:1/-1}.days{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
 .dayc{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
 .dayc h3{font-size:18px;color:var(--brown)}.dayc label{display:grid;gap:4px;font-weight:800;font-size:14px;min-width:0}
-.dayc input:not([type=checkbox]){width:100%;min-width:0;min-height:56px;padding:0 10px;border-radius:14px;border:2px solid var(--gold);background:#fff;color:inherit;font:700 18px Nunito,system-ui,sans-serif}
+.dayc input:not([type=checkbox]){width:100%;min-width:0;min-height:56px;padding:0 10px;border-radius:14px;border:2px solid var(--gold);background:#fff;color:inherit;font:700 18px Nunito,Heebo,system-ui,sans-serif}
 .dayc input:disabled{opacity:.45}
 .dayc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dayc label.off{display:flex;align-items:center;gap:12px;min-height:56px;font-size:16px}.off input{width:28px;height:28px;accent-color:var(--berry)}
@@ -96,7 +97,7 @@ dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;p
 </style>
 </head>
 <body>
-<header><div class="wrap head"><img src="logo.png" alt="The Bakery Shop"><div><h1>HR Onboarding</h1><div class="date" id="today"></div></div></div></header>
+<header><div class="wrap head"><img src="logo.png" alt="The Bakery Shop"><div><h1>HR Onboarding</h1><div class="date" id="today"></div></div><button type="button" class="btn secondary" id="lang"></button></div></header>
 <main class="wrap" id="overview">
   <div class="chips" id="chips" role="group" aria-label="Team filter"></div>
   <div class="mode"><span id="mode" role="status"></span><div class="acts2"><button class="btn secondary" id="connect">🔌 Connect to Airtable</button><button class="btn secondary" id="refresh" hidden>↻ Refresh</button><button class="btn secondary" id="disconnect" hidden>Disconnect</button></div></div>
@@ -126,7 +127,7 @@ dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;p
   <form id="candForm">
     <label>Full name<input name="name" maxlength="80" autocomplete="off" required></label>
     <label>Position<input name="position" maxlength="80" autocomplete="off" required></label>
-    <label>Team<select name="team" required><option value="">Choose a team</option><option>Kitchen</option><option>Counter</option><option>Delivery</option><option>Admin</option></select></label>
+    <label>Team<select name="team" required><option value="">Choose a team</option><option value="Kitchen">Kitchen</option><option value="Counter">Counter</option><option value="Delivery">Delivery</option><option value="Admin">Admin</option></select></label>
     <label>Phone (optional)<input type="tel" name="phone" maxlength="30" autocomplete="off"></label>
     <label>Email (optional)<input type="email" name="email" maxlength="120" autocomplete="off"></label>
     <p class="err" role="alert"></p>
@@ -140,7 +141,7 @@ dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;p
   <form id="addForm">
     <label>Full name<input name="name" maxlength="80" autocomplete="off" required></label>
     <label>Role<input name="role" maxlength="80" autocomplete="off" required></label>
-    <label>Team<select name="team" required><option value="">Choose a team</option><option>Kitchen</option><option>Counter</option><option>Delivery</option><option>Admin</option></select></label>
+    <label>Team<select name="team" required><option value="">Choose a team</option><option value="Kitchen">Kitchen</option><option value="Counter">Counter</option><option value="Delivery">Delivery</option><option value="Admin">Admin</option></select></label>
     <label>Start date<input type="date" name="startDate" min="2000-01-01" max="2099-12-31" required></label>
     <p class="err" role="alert"></p>
     <button class="btn primary big" type="submit">✔ Save New Hire</button>
@@ -150,6 +151,12 @@ dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;p
 <script>
 (function(){
 "use strict";
+// Language: English text is the key; Hebrew comes from this table.
+var HE={"HR Onboarding":"קליטת עובדים","Team filter":"סינון לפי צוות","Main":"ניווט ראשי","Key figures":"נתונים מרכזיים","All":"הכל","Kitchen":"מטבח","Counter":"דלפק","Delivery":"משלוחים","Admin":"מנהלה","🔌 Connect to Airtable":"🔌 התחברות ל-Airtable","↻ Refresh":"↻ רענון","Disconnect":"ניתוק","Overview":"סקירה","New Hires":"חדשים","Tasks":"משימות","Team":"צוות","Candidates":"מועמדים","Connect to Airtable":"התחברות ל-Airtable","Your token stays in this browser tab and is sent only to Airtable. Use this on your own device.":"הטוקן נשמר רק בלשונית הזאת ונשלח רק ל-Airtable. השתמשו בו רק במכשיר האישי.","Base ID or base link":"מזהה הבסיס או קישור אליו","Airtable token":"טוקן של Airtable","Connect":"התחברות","Cancel":"ביטול","Add Candidate":"הוספת מועמד/ת","Full name":"שם מלא","Position":"משרה","Choose a team":"בחרו צוות","Phone (optional)":"טלפון (לא חובה)","Email (optional)":"אימייל (לא חובה)","✔ Save Candidate":"✔ שמירת מועמד/ת","Add New Hire":"הוספת עובד/ת","Add new hire":"הוספת עובד/ת","Role":"תפקיד","Start date":"תאריך התחלה","✔ Save New Hire":"✔ שמירת עובד/ת","Loading your data. If this stays, tap Refresh.":"הנתונים נטענים. אם זה לא משתנה, לחצו על רענון.","No new hires in this team yet.":"אין עדיין עובדים חדשים בצוות הזה.","New Hires This Month":"חדשים החודש","In Progress":"בתהליך","Overdue Tasks":"משימות באיחור","Avg Days to Complete":"ימים בממוצע לסיום","Onboarding pipeline":"תהליך הקליטה","starts":"מתחיל/ה","Progress":"התקדמות","Starting soon":"מתחילים בקרוב","⚠ Needs attention":"⚠ דורש טיפול","✔ On track":"✔ במסלול","📋 Open Checklist":"📋 רשימת משימות","🔔 Send Reminder":"🔔 שליחת תזכורת","Next tasks":"המשימות הבאות","⚠ Overdue since":"⚠ באיחור מאז","due":"יעד","✔ All caught up":"✔ הכל מעודכן","Nobody in the next 14 days.":"אין מתחילים ב-14 הימים הקרובים.","Offer signed":"חוזה נחתם","Paperwork":"טפסים","Training":"הדרכה","First shifts":"משמרות ראשונות","Complete":"הושלם","Onboarding by stage":"קליטה לפי שלב","Closed":"סגור","Busy":"עמוס","Shabbat":"שבת","Could not reach Hebcal. Try again later.":"לא ניתן להגיע ל-Hebcal. נסו שוב מאוחר יותר.","No new holidays to add":"אין מועדים חדשים להוסיף","Holidays added: {0}":"מועדים שנוספו: {0}","Demo mode: {0} holidays shown, not saved":"מצב הדגמה: {0} מועדים מוצגים ולא נשמרו","1 employee":"עובד אחד","{0} employees":"{0} עובדים","Hours and staffing for next week":"שעות ומשמרות לשבוע הקרוב","Could not read the Weekly Hours table. Check that your base has it and that the token can read it.":"לא ניתן לקרוא את הטבלה Weekly Hours. בדקו שהיא קיימת בבסיס ושלטוקן יש גישה אליה.","100% = full staff on a regular day":"100% = מצבה מלאה ביום רגיל","Closed this day":"סגור ביום זה","Opening time":"שעת פתיחה","Closing time":"שעת סגירה","Notes":"הערות","💾 Save weekly hours":"💾 שמירת שעות השבוע","Sun":"א׳","Mon":"ב׳","Tue":"ג׳","Wed":"ד׳","Thu":"ה׳","Fri":"ו׳","Sat":"ש׳","new hire starts":"עובד חדש מתחיל","⛔ Closed":"⛔ סגור","🔥 Busy":"🔥 עמוס","✔ Regular day":"✔ יום רגיל","No hours entered yet.":"טרם הוזנו שעות.","👤 Starting work:":"👤 מתחילים לעבוד:","Calendar":"לוח שנה","Previous":"חודש קודם","Today":"היום","Next":"חודש הבא","Updating…":"מעדכן…","🕎 Update holidays":"🕎 עדכון חגים","Holiday source:":"מקור החגים:","Could not read the Candidates table. Check that your base has it and that the token can read it.":"לא ניתן לקרוא את הטבלה Candidates. בדקו שהיא קיימת בבסיס ושלטוקן יש גישה אליה.","＋ Add Candidate":"＋ הוספת מועמד/ת","New":"חדש","Phone Screen":"שיחה טלפונית","Interview":"ראיון","Trial Shift":"משמרת ניסיון","Offer":"הצעה","Hired":"התקבל/ה","Rejected":"נדחה","applied":"הגשה:","📞 Call":"📞 חיוג","✉ Email":"✉ אימייל","Stage":"שלב","Stage for {0}":"שלב של {0}","No candidates here yet.":"אין כאן עדיין מועמדים.","No answer from Airtable. Check there before trying again.":"אין תשובה מ-Airtable. בדקו שם לפני ניסיון נוסף.","Could not reach Airtable. Check your internet connection.":"לא ניתן להגיע ל-Airtable. בדקו את החיבור לאינטרנט.","Airtable rejected the token.":"Airtable דחה את הטוקן.","No access. Check the base ID and the token's permissions.":"אין גישה. בדקו את מזהה הבסיס ואת הרשאות הטוקן.","Not found. Check the base ID and the token's base access.":"לא נמצא. בדקו את מזהה הבסיס ושלטוקן יש גישה אליו.","Airtable refused the data. Check that table and field names are unchanged.":"Airtable לא קיבל את הנתונים. בדקו ששמות הטבלאות והעמודות לא שונו.","Too many requests. Wait 30 seconds and try again.":"יותר מדי בקשות. המתינו 30 שניות ונסו שוב.","The database request failed ({0}).":"הפנייה לבסיס הנתונים נכשלה ({0}).","Demo data: changes are not saved":"נתוני הדגמה: שינויים לא נשמרים","Live from Airtable · updated {0}":"מחובר ל-Airtable · עודכן {0}","Connecting to Airtable…":"מתחבר ל-Airtable…","Connected to your Airtable base":"מחובר לבסיס ה-Airtable שלכם","Mock data for demonstration. Changes are not saved.":"נתונים לדוגמה בלבד. שינויים לא נשמרים.","The base ID starts with app and has 17 characters.":"מזהה הבסיס מתחיל ב-app ואורכו 17 תווים.","That does not look like a token.":"זה לא נראה כמו טוקן.","Connected to Airtable":"החיבור ל-Airtable הצליח","{0}: {1} tasks created":"{0}: נוצרו {1} משימות","Saved, but tasks are missing. Check the Airtable automation, then tap Refresh.":"נשמר, אבל חסרות משימות. בדקו את האוטומציה ב-Airtable ולחצו על רענון.","Enter a name and a role":"הזינו שם ותפקיד","Added in demo only. Not saved.":"נוסף בהדגמה בלבד. לא נשמר.","{0} was saved":"{0} נשמר/ה","Disconnected":"החיבור נותק","Data refreshed":"הנתונים רועננו","Task marked done":"המשימה סומנה כבוצעה","Enter a name and a position":"הזינו שם ומשרה","{0}: opening or closing time is missing":"{0}: חסרה שעת פתיחה או סגירה","{0}: closing time must be after opening time":"{0}: שעת הסגירה צריכה להיות אחרי שעת הפתיחה","No hours entered to save":"לא הוזנו שעות לשמירה","Demo mode: the hours were not saved":"מצב הדגמה: השעות לא נשמרו","Week's hours saved":"שעות השבוע נשמרו","This candidate will be saved to your Airtable base.":"המועמד/ת יישמרו בבסיס ה-Airtable.","Demo mode: the candidate will not be saved. Connect to Airtable to save.":"מצב הדגמה: המועמד/ת לא יישמרו. התחברו ל-Airtable כדי לשמור.","No reminder was sent to {0}. Reminders are not built yet.":"לא נשלחה תזכורת ל-{0}. תזכורות עדיין לא נבנו.","{0}: {1} of {2} tasks done":"{0}: בוצעו {1} מתוך {2} משימות","This worker will be saved to your Airtable base.":"העובד/ת יישמרו בבסיס ה-Airtable.","Demo mode: the worker will not be saved. Connect to Airtable to save.":"מצב הדגמה: העובד/ת לא יישמרו. התחברו ל-Airtable כדי לשמור.","Sign contract and tax forms":"חתימה על חוזה וטפסי מס","Food hygiene certificate":"תעודת היגיינת מזון","Uniform and apron issued":"קבלת מדים וסינר","Kitchen and allergen walkthrough":"תדריך מטבח ואלרגנים","Shadow a shift with a buddy":"משמרת צל עם חונך","Learn the till and card reader":"לימוד הקופה ומסוף האשראי","First solo shift":"משמרת עצמאית ראשונה","30-day check-in":"שיחת משוב אחרי 30 יום","Baker's Assistant":"עוזר/ת אופה","Barista":"בריסטה","Pastry Chef":"קונדיטור/ית","Cashier":"קופאי/ת","Delivery Driver":"שליח/ה","Shift Manager":"אחראי/ת משמרת","Dishwasher":"שוטף/ת כלים","Baker":"אופה","Office Assistant":"עוזר/ת משרד"};
+var lang="en",LANGKEY="hrLang";
+try{if(localStorage.getItem(LANGKEY)==="he")lang="he"}catch(e){}
+function tr(s){var out=lang==="he"&&Object.prototype.hasOwnProperty.call(HE,s)?HE[s]:s;for(var i=1;i<arguments.length;i++)out=String(out).split("{"+(i-1)+"}").join(arguments[i]);return out}
+function locale(){return lang==="he"?"he-IL":"en-GB"}
 var today=new Date(); today.setHours(0,0,0,0);
 function addDays(t,off){var x=new Date(t);x.setDate(x.getDate()+off);return x.getTime()}
 function d(off){return addDays(today.getTime(),off)}
@@ -169,10 +176,10 @@ var demoC=C;
 var demo=H,conn=null,loaded=false,loadSeq=0,stepCount=0,KEY="hrAirtable";
 var team="All",app=document.getElementById("app");
 // Weekly opening hours and staffing, Sunday to Friday of the coming week.
-var DEPTS=[["Kitchen","מטבח"],["Counter","דלפק"],["Delivery","משלוחים"],["Admin","מנהלה"]];
+var DEPTS=[["Kitchen","Kitchen"],["Counter","Counter"],["Delivery","Delivery"],["Admin","Admin"]];
 var weekStart=d(7-today.getDay()),weekDirty=false,weekMsg="";
 // W holds the six days (null if the base has no Weekly Hours table). B holds regular staff per department.
-var demoB={Kitchen:4,Counter:3,Delivery:2,Admin:1},B=demoB,W=makeWeek([],[]);
+var demoB={Kitchen:4,Counter:3,Delivery:2,Admin:1},B=demoB,W=makeWeek([]);
 // Calendar: rows of the Weekly Hours and Holiday Calendar tables.
 var HOURS=[],HOLIDAYS=[],calMonth=new Date(today.getFullYear(),today.getMonth(),1).getTime(),calSel=isoDay(today.getTime()),holBusy=false,weekSaving=false;
 // The bakery's rules for each holiday, matched on Hebcal's English name. First match wins; other days are skipped.
@@ -181,46 +188,48 @@ var RULES=[[/^(Erev Pesach|Pesach )/,"Closed"],[/^(Yom Kippur|Rosh Hashana|Sukko
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function ini(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x[0]}).join("")}
-function dstr(t){return new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+function dstr(t){return new Date(t).toLocaleDateString(locale(),{month:"short",day:"numeric"})}
 function over(h){return h.tasks.filter(function(t){return!t.done&&t.due<d(0)})}
 function pct(h){return h.tasks.length?Math.round(h.tasks.filter(function(t){return t.done}).length/h.tasks.length*100):0}
 function status(h){if(h.start>d(0)&&!over(h).length)return["soon","Starting soon"];return over(h).length?["warn","⚠ Needs attention"]:["ok","✔ On track"]}
 function stage(h){var p=pct(h);return p>=100?4:p>=63?3:p>=38?2:p>=13?1:0}
 function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2200)}
 function render(){
-  if(conn&&!loaded){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>Loading your data. If this stays, tap Refresh.</p></div>';return}
+  if(conn&&!loaded){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>'+tr("Loading your data. If this stays, tap Refresh.")+'</p></div>';return}
   var L=H.filter(function(h){return team==="All"||h.team===team});
-  if(!L.length){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>No new hires in this team yet.</p></div><div class="grid">'+weekCard()+calendarCard()+candidatesCard()+'</div>';return}
+  if(!L.length){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>'+tr("No new hires in this team yet.")+'</p></div><div class="grid">'+weekCard()+calendarCard()+candidatesCard()+'</div>';return}
   var od=0,prog=0,done=0,days=[];L.forEach(function(h){od+=over(h).length;if(pct(h)<100)prog++;else done++});
   var month=L.filter(function(h){return new Date(h.start).getMonth()===today.getMonth()}).length;
-  var html='<section class="kpis" aria-label="Key figures">'+
-   k("New Hires This Month",month)+k("In Progress",prog)+k("Overdue Tasks",od,od>0)+k("Avg Days to Complete",conn?"–":"14")+'</section><div class="grid">'+weekCard()+calendarCard();
-  html+='<section class="card span2" id="hires"><h2>Onboarding pipeline</h2><div class="grid" style="margin-top:0">'+L.map(function(h){
-    var s=status(h),i=H.indexOf(h);return'<article class="hire"><div class="top"><div class="av" aria-hidden="true">'+esc(ini(h.name))+'</div><div class="n"><b>'+esc(h.name)+'</b><small>'+esc(h.role)+' · starts '+dstr(h.start)+'</small></div></div>'+
-    '<div><span class="badge '+s[0]+'">'+s[1]+'</span></div><div><div class="pct"><span>Progress</span><span>'+pct(h)+'%</span></div><div class="bar" role="progressbar" aria-valuenow="'+pct(h)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct(h)+'%"></i></div></div>'+
-    '<div class="acts"><button class="btn primary" data-list="'+i+'">📋 Open Checklist</button><button class="btn secondary" data-nudge="'+i+'">🔔 Send Reminder</button></div></article>'}).join("")+'</div></section>';
+  var html='<section class="kpis" aria-label="'+tr("Key figures")+'">'+
+   k(tr("New Hires This Month"),month)+k(tr("In Progress"),prog)+k(tr("Overdue Tasks"),od,od>0)+k(tr("Avg Days to Complete"),conn?"–":"14")+'</section><div class="grid">'+weekCard()+calendarCard();
+  html+='<section class="card span2" id="hires"><h2>'+tr("Onboarding pipeline")+'</h2><div class="grid" style="margin-top:0">'+L.map(function(h){
+    var s=status(h),i=H.indexOf(h);return'<article class="hire"><div class="top"><div class="av" aria-hidden="true">'+esc(ini(h.name))+'</div><div class="n"><b>'+esc(h.name)+'</b><small>'+esc(tr(h.role))+' · '+tr("starts")+' '+dstr(h.start)+'</small></div></div>'+
+    '<div><span class="badge '+s[0]+'">'+tr(s[1])+'</span></div><div><div class="pct"><span>'+tr("Progress")+'</span><span>'+pct(h)+'%</span></div><div class="bar" role="progressbar" aria-valuenow="'+pct(h)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct(h)+'%"></i></div></div>'+
+    '<div class="acts"><button class="btn primary" data-list="'+i+'">'+tr("📋 Open Checklist")+'</button><button class="btn secondary" data-nudge="'+i+'">'+tr("🔔 Send Reminder")+'</button></div></article>'}).join("")+'</div></section>';
   var next=[];L.forEach(function(h){h.tasks.forEach(function(t){if(!t.done&&t.due<=d(3))next.push({h:h,t:t})})});
   next.sort(function(a,b){return a.t.due-b.t.due});
-  html+='<section class="card" id="tasks"><h2>Next tasks</h2>'+(next.length?next.slice(0,6).map(function(x){var o=x.t.due<d(0);
-    return'<button class="task" aria-pressed="false" data-h="'+H.indexOf(x.h)+'" data-t="'+x.h.tasks.indexOf(x.t)+'"><span class="cb">✔</span><span class="t">'+esc(x.t.n)+'<small>'+esc(x.h.name)+' · '+(o?'<span class="od">⚠ Overdue since '+dstr(x.t.due)+'</span>':'due '+dstr(x.t.due))+'</small></span></button>'}).join(""):'<p class="badge ok">✔ All caught up</p>')+'</section>';
+  html+='<section class="card" id="tasks"><h2>'+tr("Next tasks")+'</h2>'+(next.length?next.slice(0,6).map(function(x){var o=x.t.due<d(0);
+    return'<button class="task" aria-pressed="false" data-h="'+H.indexOf(x.h)+'" data-t="'+x.h.tasks.indexOf(x.t)+'"><span class="cb">✔</span><span class="t">'+esc(tr(x.t.n))+'<small>'+esc(x.h.name)+' · '+(o?'<span class="od">'+tr("⚠ Overdue since")+' '+dstr(x.t.due)+'</span>':tr("due")+' '+dstr(x.t.due))+'</small></span></button>'}).join(""):'<p class="badge ok">'+tr("✔ All caught up")+'</p>')+'</section>';
   var soon=L.filter(function(h){return h.start>d(0)&&h.start<=d(14)});
-  html+='<section class="card"><h2>Starting soon</h2>'+(soon.length?soon.map(function(h){return'<div class="soonrow"><span>'+esc(h.name)+'</span><span>'+dstr(h.start)+'</span></div>'}).join(""):'<p>Nobody in the next 14 days.</p>')+'</section>';
+  html+='<section class="card"><h2>'+tr("Starting soon")+'</h2>'+(soon.length?soon.map(function(h){return'<div class="soonrow"><span>'+esc(h.name)+'</span><span>'+dstr(h.start)+'</span></div>'}).join(""):'<p>'+tr("Nobody in the next 14 days.")+'</p>')+'</section>';
   var st=[0,0,0,0,0],names=["Offer signed","Paperwork","Training","First shifts","Complete"];L.forEach(function(h){st[stage(h)]++});
-  html+='<section class="card" id="team"><h2>Onboarding by stage</h2>'+names.map(function(n,i){return'<div class="stage"><span>'+n+'</span><div class="bar"><i style="width:'+st[i]/L.length*100+'%"></i></div><span>'+st[i]+'</span></div>'}).join("")+'</section>'+candidatesCard()+'</div>';
+  html+='<section class="card" id="team"><h2>'+tr("Onboarding by stage")+'</h2>'+names.map(function(n,i){return'<div class="stage"><span>'+tr(n)+'</span><div class="bar"><i style="width:'+st[i]/L.length*100+'%"></i></div><span>'+st[i]+'</span></div>'}).join("")+'</section>'+candidatesCard()+'</div>';
   app.innerHTML=html;
 }
 function clock(s){var m=/^(\d{1,2}):(\d\d)/.exec(String(s||"").trim());return m&&+m[1]<24&&+m[2]<60?("0"+m[1]).slice(-2)+":"+m[2]:""}
-function makeWeek(rows,holidays){
+function makeWeek(rows){
   return[0,1,2,3,4,5].map(function(i){
     var date=addDays(weekStart,i),iso=isoDay(date);
     var f=(rows.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso})[0]||{}).fields;
-    var day={date:date,iso:iso,saved:!!f,open:"",close:"",closed:false,notes:"",pct:{},holiday:holidayLabel(holidays,iso)};
+    var day={date:date,iso:iso,saved:!!f,open:"",close:"",closed:false,notes:"",pct:{}};
     if(f){day.open=clock(f["Open Time"]);day.close=clock(f["Close Time"]);day.closed=!!f["Closed"];day.notes=f["Notes"]||""}
     DEPTS.forEach(function(x){var v=f&&f[x[0]+" %"];day.pct[x[0]]=typeof v==="number"?Math.round(v*100):100});
     return day;
   });
 }
-function holidayLabel(rows,iso){return onDate(rows,iso).map(function(r){return[r.fields["Name"],{Closed:"סגור",Busy:"עמוס"}[r.fields["Day Type"]]].filter(Boolean).join(" · ")}).join(", ")}
+// "Holiday" is Hebcal's English name and "Name" the Hebrew one. Rows typed by hand may have only one.
+function holidayName(r){var he=r.fields["Name"],en=r.fields["Holiday"];return(lang==="he"?he||en:en||he)||""}
+function holidayLabel(rows,iso){return onDate(rows,iso).map(function(r){return[holidayName(r),{Closed:tr("Closed"),Busy:tr("Busy")}[r.fields["Day Type"]]].filter(Boolean).join(" · ")}).join(", ")}
 function holidayKey(f){return String(f["Date"]).slice(0,10)+"|"+String(f["Holiday"]||"").replace(/’/g,"'")}
 // Holidays from today's month until about a year ahead. No token is sent to Hebcal.
 function fetchHolidays(){
@@ -230,7 +239,7 @@ function fetchHolidays(){
       var rule=RULES.filter(function(x){return x[0].test(String(item.title).replace(/’/g,"'"))})[0];
       return rule&&{"Name":item.hebrew||item.title,"Date":String(item.date).slice(0,10),"Day Type":rule[1],"Holiday":item.title};
     }).filter(Boolean);
-  }).catch(function(){throw new Error("לא ניתן להגיע ל-Hebcal. נסו שוב מאוחר יותר.")});
+  }).catch(function(){throw new Error(tr("Could not reach Hebcal. Try again later."))});
 }
 // Adds only missing holidays, so manual changes in Airtable are kept.
 function updateHolidays(){
@@ -250,26 +259,25 @@ function updateHolidays(){
     return save(0).then(function(){
       if(c!==conn)return;
       loadSeq++;HOLIDAYS=rows.concat(missing);
-      if(W)W.forEach(function(day){day.holiday=holidayLabel(HOLIDAYS,day.iso)});
-      toast(!added?"אין מועדים חדשים להוסיף":c?"נוספו "+added+" מועדים":"מצב הדגמה: "+added+" מועדים מוצגים ולא נשמרו");
+      toast(!added?tr("No new holidays to add"):c?tr("Holidays added: {0}",added):tr("Demo mode: {0} holidays shown, not saved",added));
     });
   }).catch(failed).then(function(){holBusy=false;render()});
 }
 function percent(v){v=parseInt(v,10);return isNaN(v)?100:Math.min(300,Math.max(0,v))}
-function who(day,dept){var base=B&&B[dept];if(typeof base!=="number")return"";var n=day.closed?0:Math.ceil(base*percent(day.pct[dept])/100-1e-9);return n===1?"עובד אחד":n+" עובדים"}
+function who(day,dept){var base=B&&B[dept];if(typeof base!=="number")return"";var n=day.closed?0:Math.ceil(base*percent(day.pct[dept])/100-1e-9);return n===1?tr("1 employee"):tr("{0} employees",n)}
 function weekCard(){
-  var head='<section class="card week" id="week" dir="rtl" lang="he"><h2>שעות ומשמרות לשבוע הקרוב</h2>';
-  if(!W)return head+'<p>לא ניתן לקרוא את הטבלה Weekly Hours. בדקו שהיא קיימת בבסיס ושלטוקן יש גישה אליה.</p></section>';
-  return head+'<p class="note">100% = מצבה מלאה ביום רגיל</p><div class="days">'+W.map(function(day,i){
+  var head='<section class="card week" id="week"><h2>'+tr("Hours and staffing for next week")+'</h2>';
+  if(!W)return head+'<p>'+tr("Could not read the Weekly Hours table. Check that your base has it and that the token can read it.")+'</p></section>';
+  return head+'<p class="note">'+tr("100% = full staff on a regular day")+'</p><div class="days">'+W.map(function(day,i){
     var date=new Date(day.date),off=day.closed?" disabled":"";
     function field(label,key,type,value,extra){return'<label>'+label+'<input type="'+type+'" data-wk="'+i+'" data-f="'+key+'" value="'+esc(value)+'"'+(extra||"")+off+'></label>'}
-    return'<article class="dayc"><h3>'+date.toLocaleDateString("he-IL",{weekday:"long"})+' '+date.getDate()+'/'+(date.getMonth()+1)+'</h3>'+
-      (day.holiday?'<span class="badge soon">'+esc(day.holiday)+'</span>':'')+
-      '<label class="off"><input type="checkbox" data-wk="'+i+'" data-f="closed"'+(day.closed?" checked":"")+'>סגור ביום זה</label>'+
-      '<div class="two">'+field("שעת פתיחה","open","time",day.open)+field("שעת סגירה","close","time",day.close)+'</div>'+
-      '<div class="two">'+DEPTS.map(function(x){return'<div>'+field(x[1]+" %",x[0],"number",day.closed?0:day.pct[x[0]],' min="0" max="300" step="10" inputmode="numeric"')+'<span class="who" data-who="'+i+x[0]+'">'+who(day,x[0])+'</span></div>'}).join("")+'</div>'+
-      field("הערות","notes","text",day.notes,' maxlength="200"')+'</article>';
-  }).join("")+'</div><p class="err" role="alert">'+esc(weekMsg)+'</p><button class="btn primary big" data-saveweek'+(weekSaving?" disabled":"")+'>💾 שמירת שעות השבוע</button></section>';
+    return'<article class="dayc"><h3>'+date.toLocaleDateString(locale(),{weekday:"long"})+' '+date.getDate()+'/'+(date.getMonth()+1)+'</h3>'+
+      (holidayLabel(HOLIDAYS,day.iso)?'<span class="badge soon">'+esc(holidayLabel(HOLIDAYS,day.iso))+'</span>':'')+
+      '<label class="off"><input type="checkbox" data-wk="'+i+'" data-f="closed"'+(day.closed?" checked":"")+'>'+tr("Closed this day")+'</label>'+
+      '<div class="two">'+field(tr("Opening time"),"open","time",day.open)+field(tr("Closing time"),"close","time",day.close)+'</div>'+
+      '<div class="two">'+DEPTS.map(function(x){return'<div>'+field(tr(x[1])+" %",x[0],"number",day.closed?0:day.pct[x[0]],' min="0" max="300" step="10" inputmode="numeric"')+'<span class="who" data-who="'+i+x[0]+'">'+who(day,x[0])+'</span></div>'}).join("")+'</div>'+
+      field(tr("Notes"),"notes","text",day.notes,' maxlength="200"')+'</article>';
+  }).join("")+'</div><p class="err" role="alert">'+esc(weekMsg)+'</p><button class="btn primary big" data-saveweek'+(weekSaving?" disabled":"")+'>'+tr("💾 Save weekly hours")+'</button></section>';
 }
 function onDate(rows,iso){return rows.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso})}
 function dayInfo(date){
@@ -279,32 +287,32 @@ function dayInfo(date){
   var closed=f?!!f["Closed"]:sat||is("Closed");
   return{iso:iso,fields:f,closed:closed,busy:!closed&&(is("Busy")||!!f&&DEPTS.some(function(x){return f[x[0]+" %"]>1})),
     hours:f&&!closed&&clock(f["Open Time"])&&clock(f["Close Time"])?clock(f["Open Time"])+"–"+clock(f["Close Time"]):"",
-    names:hol.map(function(r){return r.fields["Name"]||""}).filter(Boolean).concat(sat?["שבת"]:[]),
+    names:hol.map(holidayName).filter(Boolean).concat(sat?[tr("Shabbat")]:[]),
     starts:H.filter(function(h){return(team==="All"||h.team===team)&&isoDay(h.start)===iso}).map(function(h){return h.name})};
 }
 function calendarCard(){
   var first=new Date(calMonth),count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
-  var cells=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].map(function(w){return'<span class="wd">'+w+'</span>'});
+  var cells=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(function(w){return'<span class="wd">'+tr(w)+'</span>'});
   for(var b=0;b<first.getDay();b++)cells.push('<span></span>');
   for(var n=1;n<=count;n++){
     var date=addDays(calMonth,n-1),x=dayInfo(date);
-    var label=[n,x.closed?"סגור":x.busy?"עמוס":"",x.names.join(", "),x.hours,x.starts.length?"עובד חדש מתחיל":""].filter(Boolean).join(", ");
+    var label=[n,x.closed?tr("Closed"):x.busy?tr("Busy"):"",x.names.join(", "),x.hours,x.starts.length?tr("new hire starts"):""].filter(Boolean).join(", ");
     cells.push('<button type="button" class="cell'+(x.closed?" closed":x.busy?" busy":"")+(x.iso===isoDay(d(0))?" now":"")+'" data-day="'+x.iso+'" aria-pressed="'+(x.iso===calSel)+'" aria-label="'+esc(label)+'"><b>'+n+'</b><span class="ic">'+
       (x.closed?"⛔":x.busy?"🔥":x.hours?"🕒":"")+(x.starts.length?"👤":"")+'</span><small>'+esc(x.names[0]||x.hours)+'</small></button>');
   }
   var s=dayInfo(parseDay(calSel)),f=s.fields;
-  var detail='<h3>'+new Date(parseDay(calSel)).toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"})+'</h3>'+
-    '<span class="badge '+(s.closed?"warn":s.busy?"soon":"ok")+'">'+(s.closed?"⛔ סגור":s.busy?"🔥 עמוס":"✔ יום רגיל")+'</span>'+
+  var detail='<h3>'+new Date(parseDay(calSel)).toLocaleDateString(locale(),{weekday:"long",day:"numeric",month:"long"})+'</h3>'+
+    '<span class="badge '+(s.closed?"warn":s.busy?"soon":"ok")+'">'+tr(s.closed?"⛔ Closed":s.busy?"🔥 Busy":"✔ Regular day")+'</span>'+
     (s.names.length?'<p>'+esc(s.names.join(", "))+'</p>':'')+
-    (s.hours?'<p>🕒 <bdi>'+s.hours+'</bdi></p>':!s.closed?'<p>טרם הוזנו שעות.</p>':'')+
-    (f&&!s.closed?'<p>'+DEPTS.map(function(x){var p=typeof f[x[0]+" %"]==="number"?Math.round(f[x[0]+" %"]*100):100,people=who({closed:false,pct:keyed(x[0],p)},x[0]);return x[1]+" "+p+"%"+(people?" ("+people+")":"")}).join(" · ")+'</p>':'')+
+    (s.hours?'<p>🕒 <bdi>'+s.hours+'</bdi></p>':!s.closed?'<p>'+tr("No hours entered yet.")+'</p>':'')+
+    (f&&!s.closed?'<p>'+DEPTS.map(function(x){var p=typeof f[x[0]+" %"]==="number"?Math.round(f[x[0]+" %"]*100):100,people=who({closed:false,pct:keyed(x[0],p)},x[0]);return tr(x[1])+" "+p+"%"+(people?" ("+people+")":"")}).join(" · ")+'</p>':'')+
     (f&&f["Notes"]?'<p>📝 '+esc(f["Notes"])+'</p>':'')+
-    (s.starts.length?'<p>👤 מתחילים לעבוד: '+esc(s.starts.join(", "))+'</p>':'');
-  return'<section class="card cal" id="calendar" dir="rtl" lang="he"><h2>לוח שנה · '+first.toLocaleDateString("he-IL",{month:"long",year:"numeric"})+'</h2>'+
-    '<div class="calnav pad"><button type="button" class="btn secondary" data-cal="-1">חודש קודם</button><button type="button" class="btn secondary" data-cal="0">היום</button><button type="button" class="btn secondary" data-cal="1">חודש הבא</button></div>'+
+    (s.starts.length?'<p>'+tr("👤 Starting work:")+' '+esc(s.starts.join(", "))+'</p>':'');
+  return'<section class="card cal" id="calendar"><h2>'+tr("Calendar")+' · '+first.toLocaleDateString(locale(),{month:"long",year:"numeric"})+'</h2>'+
+    '<div class="calnav pad"><button type="button" class="btn secondary" data-cal="-1">'+tr("Previous")+'</button><button type="button" class="btn secondary" data-cal="0">'+tr("Today")+'</button><button type="button" class="btn secondary" data-cal="1">'+tr("Next")+'</button></div>'+
     '<div class="calgrid">'+cells.join("")+'</div><div class="detail pad" aria-live="polite">'+detail+'</div>'+
-    '<div class="pad"><button type="button" class="btn primary big" data-holidays'+(holBusy?" disabled":"")+' style="margin-top:12px">'+(holBusy?"מעדכן…":"🕎 עדכון חגים")+'</button>'+
-    '<p class="credit">מקור החגים: <a href="https://www.hebcal.com" target="_blank" rel="noopener">Hebcal.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div></section>';
+    '<div class="pad"><button type="button" class="btn primary big" data-holidays'+(holBusy?" disabled":"")+' style="margin-top:12px">'+(tr(holBusy?"Updating…":"🕎 Update holidays"))+'</button>'+
+    '<p class="credit">'+tr("Holiday source:")+' <a href="https://www.hebcal.com" target="_blank" rel="noopener">Hebcal.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div></section>';
 }
 function keyed(key,value){var o={};o[key]=value;return o}
 function moveCalendar(step){
@@ -313,32 +321,32 @@ function moveCalendar(step){
   calMonth=next.getTime();calSel=isoDay(step?calMonth:today.getTime());render();
 }
 function candidatesCard(){
-  var head='<section class="card span2" id="candidates"><h2>Candidates</h2>';
-  if(!C)return head+'<p>Could not read the Candidates table. Check that your base has it and that the token can read it.</p></section>';
+  var head='<section class="card span2" id="candidates"><h2>'+tr("Candidates")+'</h2>';
+  if(!C)return head+'<p>'+tr("Could not read the Candidates table. Check that your base has it and that the token can read it.")+'</p></section>';
   var L=C.filter(function(c){return team==="All"||c.team===team}).sort(function(a,b){return(b.applied||0)-(a.applied||0)});
-  var counts=STAGES.map(function(s){var n=L.filter(function(c){return c.stage===s}).length;return n?'<span class="badge soon">'+s+': '+n+'</span>':''}).join("");
-  return head+'<button class="btn primary big" data-addcand>＋ Add Candidate</button><div class="counts">'+counts+'</div>'+
+  var counts=STAGES.map(function(s){var n=L.filter(function(c){return c.stage===s}).length;return n?'<span class="badge soon">'+tr(s)+': '+n+'</span>':''}).join("");
+  return head+'<button class="btn primary big" data-addcand>'+tr("＋ Add Candidate")+'</button><div class="counts">'+counts+'</div>'+
   (L.length?'<div class="grid">'+L.map(function(c){
     var tel=c.phone.replace(/[^\d+]/g,""),mail=/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(c.email)?c.email:"";
-    var options=(STAGES.indexOf(c.stage)<0?STAGES.concat(c.stage):STAGES).map(function(s){return'<option'+(s===c.stage?' selected':'')+'>'+esc(s)+'</option>'}).join("");
-    return'<article class="hire cand"><div class="top"><div class="av" aria-hidden="true">'+esc(ini(c.name))+'</div><div class="n"><b>'+esc(c.name)+'</b><small>'+esc([c.position,c.team,c.applied?"applied "+dstr(c.applied):""].filter(Boolean).join(" · "))+'</small></div></div>'+
-    (tel||mail?'<div class="contact">'+(tel?'<a class="btn secondary" href="tel:'+tel+'">📞 Call</a>':'')+(mail?'<a class="btn secondary" href="mailto:'+esc(mail)+'">✉ Email</a>':'')+'</div>':'')+
-    '<label>Stage<select data-stage="'+esc(c.id)+'" aria-label="Stage for '+esc(c.name)+'">'+options+'</select></label></article>'}).join("")+'</div>'
-  :'<p class="counts">No candidates here yet.</p>')+'</section>';
+    var options=(STAGES.indexOf(c.stage)<0?STAGES.concat(c.stage):STAGES).map(function(s){return'<option value="'+esc(s)+'"'+(s===c.stage?' selected':'')+'>'+esc(tr(s))+'</option>'}).join("");
+    return'<article class="hire cand"><div class="top"><div class="av" aria-hidden="true">'+esc(ini(c.name))+'</div><div class="n"><b>'+esc(c.name)+'</b><small>'+esc([tr(c.position),tr(c.team),c.applied?tr("applied")+" "+dstr(c.applied):""].filter(Boolean).join(" · "))+'</small></div></div>'+
+    (tel||mail?'<div class="contact">'+(tel?'<a class="btn secondary" href="tel:'+tel+'">'+tr("📞 Call")+'</a>':'')+(mail?'<a class="btn secondary" href="mailto:'+esc(mail)+'">'+tr("✉ Email")+'</a>':'')+'</div>':'')+
+    '<label>'+tr("Stage")+'<select data-stage="'+esc(c.id)+'" aria-label="'+esc(tr("Stage for {0}",c.name))+'">'+options+'</select></label></article>'}).join("")+'</div>'
+  :'<p class="counts">'+tr("No candidates here yet.")+'</p>')+'</section>';
 }
 function k(l,v,bad){return'<div class="kpi'+(bad?" bad":"")+'"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>'}
 var chips=document.getElementById("chips");
-chips.innerHTML=["All","Kitchen","Counter","Delivery","Admin"].map(function(t){return'<button class="chip" aria-pressed="'+(t==="All")+'">'+t+'</button>'}).join("");
-chips.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;team=b.textContent;chips.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c===b)});render()});
+function renderChips(){chips.innerHTML=["All","Kitchen","Counter","Delivery","Admin"].map(function(t){return'<button class="chip" data-team="'+t+'" aria-pressed="'+(t===team)+'">'+tr(t)+'</button>'}).join("")}
+chips.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;team=b.dataset.team;chips.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c===b)});render()});
 function parseDay(s){var p=s.split("-");return new Date(+p[0],p[1]-1,+p[2]).getTime()}
 // Airtable
 function airtable(c,table,method,body,query){
   return fetch("https://api.airtable.com/v0/"+c.base+"/"+encodeURIComponent(table)+(query||""),{method:method||"GET",cache:"no-store",headers:{authorization:"Bearer "+c.token,"content-type":"application/json"},body:body?JSON.stringify(body):undefined})
-  .catch(function(){throw new Error(method?"No answer from Airtable. Check there before trying again.":"Could not reach Airtable. Check your internet connection.")})
+  .catch(function(){throw new Error(tr(method?"No answer from Airtable. Check there before trying again.":"Could not reach Airtable. Check your internet connection."))})
   .then(function(r){
     if(r.ok)return r.json();
     var m={401:"Airtable rejected the token.",403:"No access. Check the base ID and the token's permissions.",404:"Not found. Check the base ID and the token's base access.",422:"Airtable refused the data. Check that table and field names are unchanged.",429:"Too many requests. Wait 30 seconds and try again."};
-    var err=new Error(m[r.status]||"The database request failed ("+r.status+").");err.status=r.status;throw err});
+    var err=new Error(m[r.status]?tr(m[r.status]):tr("The database request failed ({0}).",r.status));err.status=r.status;throw err});
 }
 function listAll(c,table,offset,rows){
   return airtable(c,table,null,null,"?pageSize=100"+(offset?"&offset="+encodeURIComponent(offset):"")).then(function(page){
@@ -367,17 +375,17 @@ function toCandidate(r){var f=r.fields;return{id:r.id,name:String(f["Name"]),pos
 function apply(data){
   B={};(data.staff||[]).forEach(function(r){B[r.fields["Team"]]=r.fields["Regular Staff"]});
   // Unsaved typing is not overwritten by a reload.
-  if(!weekDirty){W=data.hours?makeWeek(data.hours,data.holidays||[]):null;weekMsg=""}
+  if(!weekDirty){W=data.hours?makeWeek(data.hours):null;weekMsg=""}
   HOURS=data.hours||[];HOLIDAYS=data.holidays||[];
   C=data.candidates;H=data.hires;stepCount=data.stepCount;loaded=true;showMode();render()}
 // Only the newest request may update the screen.
 function load(){var c=conn,seq=++loadSeq;return fetchData(c).then(function(data){if(c===conn&&seq===loadSeq)apply(data)})}
 function showMode(){
-  $("mode").textContent=!conn?"Demo data: changes are not saved":loaded?"Live from Airtable · updated "+new Date().toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}):"Connecting to Airtable…";
+  $("mode").textContent=!conn?tr("Demo data: changes are not saved"):loaded?tr("Live from Airtable · updated {0}",new Date().toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit"})):tr("Connecting to Airtable…");
   $("connect").hidden=!!conn;$("refresh").hidden=$("disconnect").hidden=!conn;
-  $("foot").textContent=conn?"Connected to your Airtable base":"Mock data for demonstration. Changes are not saved.";
+  $("foot").textContent=tr(conn?"Connected to your Airtable base":"Mock data for demonstration. Changes are not saved.");
 }
-function disconnect(){conn=null;loaded=false;H=demo;C=demoC;B=demoB;W=makeWeek([],[]);weekDirty=false;weekMsg="";HOURS=[];HOLIDAYS=[];try{sessionStorage.removeItem(KEY)}catch(e){}showMode();render()}
+function disconnect(){conn=null;loaded=false;H=demo;C=demoC;B=demoB;W=makeWeek([]);weekDirty=false;weekMsg="";HOURS=[];HOLIDAYS=[];try{sessionStorage.removeItem(KEY)}catch(e){}showMode();render()}
 function failed(err){if(err.status===401){disconnect();openDialog("connectDlg",err.message)}else toast(err.message)}
 
 // Dialogs
@@ -397,13 +405,13 @@ $("connectDlg").addEventListener("close",cancelConnect); // Esc key
 $("connectForm").querySelector("[data-close]").addEventListener("click",cancelConnect);
 onSubmit("connectForm",function(v,dlg){
   var base=(v.base.match(/app[A-Za-z0-9]{14}/)||[])[0];
-  if(!base)return Promise.reject(new Error("The base ID starts with app and has 17 characters."));
-  if(!/^[!-~]+$/.test(v.token))return Promise.reject(new Error("That does not look like a token."));
+  if(!base)return Promise.reject(new Error(tr("The base ID starts with app and has 17 characters.")));
+  if(!/^[!-~]+$/.test(v.token))return Promise.reject(new Error(tr("That does not look like a token.")));
   var c={base:base,token:v.token},mine=attempt;
   return fetchData(c).then(function(data){
     if(mine!==attempt)return; // cancelled while connecting
     conn=c;loadSeq++;weekDirty=false;try{sessionStorage.setItem(KEY,JSON.stringify(c))}catch(e){}
-    dlg.close();cancelConnect();apply(data);toast("Connected to Airtable");
+    dlg.close();cancelConnect();apply(data);toast(tr("Connected to Airtable"));
   });
 });
 // The Airtable automation creates the checklist tasks a few seconds after the hire is saved.
@@ -411,54 +419,54 @@ function awaitTasks(c,id,tries){
   load().then(function(){
     if(c!==conn)return;
     var h=H.filter(function(x){return x.id===id})[0];
-    if(h&&h.tasks.length>=stepCount){toast(h.name+": "+h.tasks.length+" tasks created");return}
+    if(h&&h.tasks.length>=stepCount){toast(tr("{0}: {1} tasks created",h.name,h.tasks.length));return}
     if(tries>1)setTimeout(function(){if(c===conn)awaitTasks(c,id,tries-1)},4000);
-    else toast("Saved, but tasks are missing. Check the Airtable automation, then tap Refresh.");
+    else toast(tr("Saved, but tasks are missing. Check the Airtable automation, then tap Refresh."));
   }).catch(failed);
 }
 onSubmit("addForm",function(v,dlg){
-  if(!v.name||!v.role)return Promise.reject(new Error("Enter a name and a role"));
+  if(!v.name||!v.role)return Promise.reject(new Error(tr("Enter a name and a role")));
   var c=conn;
-  if(!c){H.push(mockHire(v.name,v.role,v.team,parseDay(v.startDate),0));dlg.close();showTeam("All");toast("Added in demo only. Not saved.");return Promise.resolve()}
+  if(!c){H.push(mockHire(v.name,v.role,v.team,parseDay(v.startDate),0));dlg.close();showTeam("All");toast(tr("Added in demo only. Not saved."));return Promise.resolve()}
   return listAll(c,"New Hires").then(function(rows){
     var last=rows.reduce(function(max,r){var m=/^E-(\d+)$/.exec(r.fields["Employee ID"]||"");return m?Math.max(max,+m[1]):max},200);
     return airtable(c,"New Hires","POST",{records:[{fields:{"Name":v.name,"Employee ID":"E-"+(last+1),"Role":v.role,"Team":v.team,"Start Date":v.startDate}}]});
-  }).then(function(res){dlg.close();showTeam("All");toast(v.name+" was saved");awaitTasks(c,res.records[0].id,5)})
+  }).then(function(res){dlg.close();showTeam("All");toast(tr("{0} was saved",v.name));awaitTasks(c,res.records[0].id,5)})
   .catch(function(err){if(err.status===401){dlg.close();failed(err)}else throw err});
 });
 $("connect").addEventListener("click",function(){openDialog("connectDlg")});
-$("disconnect").addEventListener("click",function(){disconnect();toast("Disconnected")});
-$("refresh").addEventListener("click",function(){var b=this;b.disabled=true;load().then(function(){toast("Data refreshed")}).catch(failed).then(function(){b.disabled=false})});
-function showTeam(name){team=name;chips.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c.textContent===name)});render()}
+$("disconnect").addEventListener("click",function(){disconnect();toast(tr("Disconnected"))});
+$("refresh").addEventListener("click",function(){var b=this;b.disabled=true;load().then(function(){toast(tr("Data refreshed"))}).catch(failed).then(function(){b.disabled=false})});
+function showTeam(name){team=name;chips.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",c.dataset.team===name)});render()}
 function markDone(btn){
   var task=H[+btn.dataset.h].tasks[+btn.dataset.t],c=conn;
-  if(!c){task.done=true;toast("Task marked done");render();return}
+  if(!c){task.done=true;toast(tr("Task marked done"));render();return}
   btn.disabled=true;
   airtable(c,"Onboarding Tasks","PATCH",{records:[{id:task.id,fields:{"Done":true}}]}).then(function(){
     if(c!==conn)return;
     loadSeq++; // discard older data still on its way
-    H.forEach(function(h){h.tasks.forEach(function(t){if(t.id===task.id)t.done=true})});toast("Task marked done");showMode();render();
+    H.forEach(function(h){h.tasks.forEach(function(t){if(t.id===task.id)t.done=true})});toast(tr("Task marked done"));showMode();render();
   }).catch(function(err){btn.disabled=false;failed(err)});
 }
 // Candidates
 function isoDay(t){var x=new Date(t);return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2)}
 onSubmit("candForm",function(v,dlg){
-  if(!v.name||!v.position)return Promise.reject(new Error("Enter a name and a position"));
+  if(!v.name||!v.position)return Promise.reject(new Error(tr("Enter a name and a position")));
   var c=conn;
-  if(!c){C.push({id:"demo"+C.length,name:v.name,position:v.position,team:v.team,stage:"New",applied:d(0),phone:v.phone,email:v.email});dlg.close();showTeam("All");toast("Added in demo only. Not saved.");return Promise.resolve()}
+  if(!c){C.push({id:"demo"+C.length,name:v.name,position:v.position,team:v.team,stage:"New",applied:d(0),phone:v.phone,email:v.email});dlg.close();showTeam("All");toast(tr("Added in demo only. Not saved."));return Promise.resolve()}
   var fields={"Name":v.name,"Position":v.position,"Team":v.team,"Stage":"New","Applied Date":isoDay(d(0))};
   if(v.phone)fields["Phone"]=v.phone;
   if(v.email)fields["Email"]=v.email;
   return airtable(c,"Candidates","POST",{records:[{fields:fields}]}).then(function(res){
     dlg.close();if(c!==conn)return;
-    loadSeq++;if(C)C.push(toCandidate(res.records[0]));showTeam("All");showMode();toast(v.name+" was saved");
+    loadSeq++;if(C)C.push(toCandidate(res.records[0]));showTeam("All");showMode();toast(tr("{0} was saved",v.name));
   }).catch(function(err){if(err.status===401){dlg.close();failed(err)}else throw err});
 });
 function setStage(select){
   var id=select.dataset.stage,value=select.value,c=conn;
   function done(){
     var item=C.filter(function(x){return x.id===id})[0];if(!item)return;
-    item.stage=value;render();toast(item.name+": "+value);
+    item.stage=value;render();toast(item.name+": "+tr(value));
     var again=app.querySelector('[data-stage="'+id+'"]');if(again)again.focus();
   }
   if(!c){done();return}
@@ -478,21 +486,21 @@ function typed(week){return JSON.stringify(week.map(function(x){return[x.open,x.
 function saveWeek(button){
   var c=conn,records=[],problem="";
   W.forEach(function(day){
-    var name=new Date(day.date).toLocaleDateString("he-IL",{weekday:"long"});
+    var name=new Date(day.date).toLocaleDateString(locale(),{weekday:"long"});
     var changed=day.saved||day.closed||day.open||day.close||day.notes||DEPTS.some(function(x){return percent(day.pct[x[0]])!==100});
     if(!changed)return;
     if(!day.closed&&(day.open||day.close)){
-      if(!day.open||!day.close)problem=problem||"ב"+name+" חסרה שעת פתיחה או סגירה";
-      else if(day.close<=day.open)problem=problem||"ב"+name+" שעת הסגירה צריכה להיות אחרי שעת הפתיחה";
+      if(!day.open||!day.close)problem=problem||tr("{0}: opening or closing time is missing",name);
+      else if(day.close<=day.open)problem=problem||tr("{0}: closing time must be after opening time",name);
     }
     var f={"Date":day.iso,"Open Time":day.closed?"":day.open,"Close Time":day.closed?"":day.close,"Closed":day.closed,"Notes":day.notes};
     DEPTS.forEach(function(x){f[x[0]+" %"]=day.closed?0:percent(day.pct[x[0]])/100});
     records.push({fields:f});
   });
-  weekMsg=problem||(records.length?"":"לא הוזנו שעות לשמירה");
+  weekMsg=problem||(records.length?"":tr("No hours entered to save"));
   var line=app.querySelector("#week .err");if(line)line.textContent=weekMsg;
   if(weekMsg)return;
-  if(!c){toast("מצב הדגמה: השעות לא נשמרו");return}
+  if(!c){toast(tr("Demo mode: the hours were not saved"));return}
   if(weekSaving)return;
   weekSaving=true;button.disabled=true;
   var sent=JSON.stringify(W);
@@ -517,7 +525,7 @@ function saveWeek(button){
     if(typed(W)===typed(JSON.parse(sent)))weekDirty=false;
     // Show the saved hours in the calendar right away.
     HOURS=HOURS.filter(function(old){return!records.some(function(r){return r.fields["Date"]===String(old.fields["Date"]).slice(0,10)})}).concat(records);
-    showMode();render();toast("שעות השבוע נשמרו");
+    showMode();render();toast(tr("Week's hours saved"));
   }).catch(function(err){weekSaving=false;render();failed(err)});
 }
 app.addEventListener("change",function(e){
@@ -532,20 +540,43 @@ app.addEventListener("click",function(e){
   if(e.target.closest("[data-holidays]")){updateHolidays();return}
   var nav=e.target.closest("[data-cal]");if(nav){moveCalendar(+nav.dataset.cal);var back=app.querySelector('[data-cal="'+nav.dataset.cal+'"]');if(back)back.focus();return}
   var cell=e.target.closest("[data-day]");if(cell){calSel=cell.dataset.day;render();var same=app.querySelector('[data-day="'+calSel+'"]');if(same)same.focus({preventScroll:true});return}
-  if(e.target.closest("[data-addcand]")){$("candNote").textContent=conn?"This candidate will be saved to your Airtable base.":"Demo mode: the candidate will not be saved. Connect to Airtable to save.";openDialog("candDlg");return}
+  if(e.target.closest("[data-addcand]")){$("candNote").textContent=tr(conn?"This candidate will be saved to your Airtable base.":"Demo mode: the candidate will not be saved. Connect to Airtable to save.");openDialog("candDlg");return}
   var t=e.target.closest(".task");if(t){markDone(t);return}
-  var n=e.target.closest("[data-nudge]");if(n){toast("No reminder was sent to "+H[+n.dataset.nudge].name.split(" ")[0]+". Reminders are not built yet.");return}
-  var l=e.target.closest("[data-list]");if(l){var h=H[+l.dataset.list];toast(h.name.split(" ")[0]+": "+h.tasks.filter(function(x){return x.done}).length+" of "+h.tasks.length+" tasks done")}
+  var n=e.target.closest("[data-nudge]");if(n){toast(tr("No reminder was sent to {0}. Reminders are not built yet.",H[+n.dataset.nudge].name.split(" ")[0]));return}
+  var l=e.target.closest("[data-list]");if(l){var h=H[+l.dataset.list];toast(tr("{0}: {1} of {2} tasks done",h.name.split(" ")[0],h.tasks.filter(function(x){return x.done}).length,h.tasks.length))}
 });
-$("fab").addEventListener("click",function(){$("addNote").textContent=conn?"This worker will be saved to your Airtable base.":"Demo mode: the worker will not be saved. Connect to Airtable to save.";openDialog("addDlg")});
+$("fab").addEventListener("click",function(){$("addNote").textContent=tr(conn?"This worker will be saved to your Airtable base.":"Demo mode: the worker will not be saved. Connect to Airtable to save.");openDialog("addDlg")});
 document.querySelectorAll("nav a").forEach(function(a){a.addEventListener("click",function(){document.querySelectorAll("nav a").forEach(function(x){x.removeAttribute("aria-current")});a.setAttribute("aria-current","page")})});
-document.getElementById("today").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+function translatePage(){
+  document.querySelectorAll("header h1, .mode .acts2, nav, dialog").forEach(function(root){
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),node;
+    while((node=walker.nextNode())){
+      var english=node.english||node.nodeValue.trim();
+      if(Object.prototype.hasOwnProperty.call(HE,english)){node.english=english;node.nodeValue=tr(english)}
+    }
+  });
+  $("fab").setAttribute("aria-label",tr("Add new hire"));
+  document.querySelector("nav").setAttribute("aria-label",tr("Main"));
+  $("chips").setAttribute("aria-label",tr("Team filter"));
+}
+function applyLanguage(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="he"?"rtl":"ltr";
+  var other=$("lang");other.textContent=lang==="he"?"English":"עברית";other.lang=lang==="he"?"en":"he";
+  $("today").textContent=today.toLocaleDateString(locale(),{weekday:"long",month:"long",day:"numeric"});
+  weekMsg="";translatePage();renderChips();showMode();render();
+}
+$("lang").addEventListener("click",function(){
+  lang=lang==="he"?"en":"he";try{localStorage.setItem(LANGKEY,lang)}catch(e){}
+  applyLanguage();
+});
 // Pick up changes made in Airtable every 5 minutes, but never while someone is typing.
 setInterval(function(){
   if(conn&&loaded&&!document.hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))load().catch(failed);
 },300000);
 try{conn=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
-if(conn){H=[];C=[];showMode();render();load().catch(failed)}else{showMode();render()}
+if(conn){H=[];C=[]}
+applyLanguage();
+if(conn)load().catch(failed);
 })();
 </script>
 </body>

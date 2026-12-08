@@ -26,7 +26,8 @@ Tracks every new hire from signed offer to a confident first month.
 - **Add New Hire:** the "+" button opens a form (name, role, team, start date).
 - **Candidates:** job applicants with position, team, date applied, optional Call and Email buttons, and a stage you can change (New, Phone Screen, Interview, Trial Shift, Offer, Hired, Rejected). "Add Candidate" adds one. Setting "Hired" does not create a new hire; add them with "+".
 - **Weekly hours and staffing** (in Hebrew): for Sunday to Friday of the coming week, management enters opening and closing times or marks the day closed, and sets each department's staffing as a percentage of a regular day (100%). The matching number of employees is shown, rounded up. In live mode it is saved to Airtable; holidays listed in the `Holiday Calendar` table appear next to the date.
-- **Calendar** (in Hebrew): a month view built from the `Weekly Hours` and `Holiday Calendar` tables and new hires' start dates. Closed and busy days are colored and marked; tap a day for its hours, staffing, notes and who starts. Hours entered by management override the holiday calendar. Connected mode reloads every 5 minutes and with **Refresh**; demo mode shows only sample start dates and Saturdays.
+- **Calendar** (in Hebrew): a month view built from the `Weekly Hours` and `Holiday Calendar` tables and new hires' start dates. Closed and busy days are colored and marked; tap a day for its hours, staffing, notes and who starts. Hours entered by management override the holiday calendar. Connected mode reloads every 5 minutes and with **Refresh**; demo mode shows sample start dates and Saturdays until holidays are loaded.
+- **Update holidays:** a button under the calendar gets Israeli holidays from [Hebcal](https://www.hebcal.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) for about a year ahead and marks each as Closed, Busy or Open by the bakery's rules. In live mode it adds only the missing ones to the `Holiday Calendar` table (`Name`, `Date`, `Day Type`, `Holiday`), so manual changes are kept; a deleted row comes back. In demo mode they are shown and not saved.
 - **Two modes:**
   - *Demo* (default): mock data. Changes are lost on reload.
   - *Live*: tap **Connect to Airtable**. The dashboard shows your base, and saves new hires, ticked tasks and candidates to it.
@@ -40,7 +41,7 @@ You need an Airtable base with the tables `New Hires`, `Checklist Template` and 
 1. [Create a personal access token](https://airtable.com/create/tokens) with the scopes `data.records:read` and `data.records:write`, limited to the HR onboarding base only.
 2. Open the dashboard, tap **Connect to Airtable**, and enter the base ID (or the base's link) and the token.
 
-The token is kept only in that browser tab and is sent only to Airtable. It is gone when you close the tab or tap **Disconnect**. Anyone with the token can read and change the base, so use it only on your own device, and never put it in the code or this repository.
+The token is kept only in that browser tab and is sent only to Airtable (the page also calls Hebcal for holidays, without the token). It is gone when you close the tab or tap **Disconnect**. Anyone with the token can read and change the base, so use it only on your own device, and never put it in the code or this repository.
 
 ## Sales Dashboard
 

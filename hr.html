@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- The Airtable token is typed into this page, so it may only be sent to Airtable. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data:; connect-src https://api.airtable.com; base-uri 'none'; form-action 'none'">
+<!-- The Airtable token is typed into this page: requests are limited to Airtable and Hebcal (holidays), and the token is only sent to Airtable. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data:; connect-src https://api.airtable.com https://www.hebcal.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Bakery Shop HR Onboarding</title>
@@ -86,6 +86,7 @@ dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;p
 .cell{min-width:0;min-height:56px;padding:4px 1px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
 .cell b{font-size:16px}.cell .ic{font-size:12px;line-height:1;white-space:nowrap}.cell small{display:none;font-size:12px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
 .cell.closed{background:#FBEAE6}.cell.busy{background:#FCEBD5}.cell.now{border:2px solid var(--teal)}.cell[aria-pressed=true]{outline:3px solid var(--brown);outline-offset:-3px}
+.credit{margin-top:12px;font-size:13px;font-weight:700}.credit a{color:var(--teal)}
 .detail{margin-top:12px;display:grid;gap:8px;justify-items:start;font-weight:700}.detail h3{font-size:18px;color:var(--brown)}
 @media(min-width:600px){.cal{margin:0;padding:18px 12px;border-radius:20px}.cell{min-height:84px}.cell small{display:block}}
 @media(min-width:600px){dialog{margin:auto;border-radius:24px}}
@@ -173,7 +174,10 @@ var weekStart=d(7-today.getDay()),weekDirty=false,weekMsg="";
 // W holds the six days (null if the base has no Weekly Hours table). B holds regular staff per department.
 var demoB={Kitchen:4,Counter:3,Delivery:2,Admin:1},B=demoB,W=makeWeek([],[]);
 // Calendar: rows of the Weekly Hours and Holiday Calendar tables.
-var HOURS=[],HOLIDAYS=[],calMonth=new Date(today.getFullYear(),today.getMonth(),1).getTime(),calSel=isoDay(today.getTime());
+var HOURS=[],HOLIDAYS=[],calMonth=new Date(today.getFullYear(),today.getMonth(),1).getTime(),calSel=isoDay(today.getTime()),holBusy=false;
+// The bakery's rules for each holiday, matched on Hebcal's English name. First match wins; other days are skipped.
+var RULES=[[/^(Erev Pesach|Pesach )/,"Closed"],[/^(Yom Kippur|Rosh Hashana|Sukkot I$|Shmini Atzeret|Shavuot|Yom HaShoah|Yom HaZikaron$)/,"Closed"],
+[/^(Erev (Rosh Hashana|Yom Kippur|Sukkot|Shavuot|Purim)|Purim$|Chanukah)/,"Busy"],[/^(Sukkot (II|III|IV|V|VI|VII)\b|Yom HaAtzma'ut)/,"Open"]];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function ini(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x[0]}).join("")}
@@ -210,11 +214,46 @@ function makeWeek(rows,holidays){
   return[0,1,2,3,4,5].map(function(i){
     var date=addDays(weekStart,i),iso=isoDay(date);
     var f=(rows.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso})[0]||{}).fields;
-    var day={date:date,iso:iso,saved:!!f,open:"",close:"",closed:false,notes:"",pct:{},holiday:holidays.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso}).map(function(r){return[r.fields["Name"],{Closed:"סגור",Busy:"עמוס"}[r.fields["Day Type"]]].filter(Boolean).join(" · ")}).join(", ")};
+    var day={date:date,iso:iso,saved:!!f,open:"",close:"",closed:false,notes:"",pct:{},holiday:holidayLabel(holidays,iso)};
     if(f){day.open=clock(f["Open Time"]);day.close=clock(f["Close Time"]);day.closed=!!f["Closed"];day.notes=f["Notes"]||""}
     DEPTS.forEach(function(x){var v=f&&f[x[0]+" %"];day.pct[x[0]]=typeof v==="number"?Math.round(v*100):100});
     return day;
   });
+}
+function holidayLabel(rows,iso){return onDate(rows,iso).map(function(r){return[r.fields["Name"],{Closed:"סגור",Busy:"עמוס"}[r.fields["Day Type"]]].filter(Boolean).join(" · ")}).join(", ")}
+function holidayKey(f){return String(f["Date"]).slice(0,10)+"|"+String(f["Holiday"]||"").replace(/’/g,"'")}
+// Holidays from today's month until about a year ahead. No token is sent to Hebcal.
+function fetchHolidays(){
+  var url="https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&mod=on&mf=on&i=on&start="+isoDay(new Date(today.getFullYear(),today.getMonth(),1))+"&end="+isoDay(d(400));
+  return fetch(url,{credentials:"omit"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(data){
+    return data.items.map(function(item){
+      var rule=RULES.filter(function(x){return x[0].test(String(item.title).replace(/’/g,"'"))})[0];
+      return rule&&{"Name":item.hebrew||item.title,"Date":String(item.date).slice(0,10),"Day Type":rule[1],"Holiday":item.title};
+    }).filter(Boolean);
+  }).catch(function(){throw new Error("לא ניתן להגיע ל-Hebcal. נסו שוב מאוחר יותר.")});
+}
+// Adds only missing holidays, so manual changes in Airtable are kept.
+function updateHolidays(){
+  if(holBusy)return;
+  var c=conn,added=0;holBusy=true;render();
+  var found;
+  fetchHolidays().then(function(list){found=list;return c?listAll(c,"Holiday Calendar"):HOLIDAYS})
+  .then(function(rows){
+    if(c!==conn)return;
+    var have={};rows.forEach(function(r){have[holidayKey(r.fields)]=true});
+    var missing=found.filter(function(f){return!have[holidayKey(f)]}).map(function(f){return{fields:f}});
+    added=missing.length;
+    function save(i){
+      if(!c||i>=missing.length)return Promise.resolve();
+      return airtable(c,"Holiday Calendar","POST",{records:missing.slice(i,i+10)}).then(function(){return save(i+10)});
+    }
+    return save(0).then(function(){
+      if(c!==conn)return;
+      loadSeq++;HOLIDAYS=rows.concat(missing);
+      if(W)W.forEach(function(day){day.holiday=holidayLabel(HOLIDAYS,day.iso)});
+      toast(!added?"אין מועדים חדשים להוסיף":c?"נוספו "+added+" מועדים":"מצב הדגמה: "+added+" מועדים מוצגים ולא נשמרו");
+    });
+  }).catch(failed).then(function(){holBusy=false;render()});
 }
 function percent(v){v=parseInt(v,10);return isNaN(v)?100:Math.min(300,Math.max(0,v))}
 function who(day,dept){var base=B&&B[dept];if(typeof base!=="number")return"";var n=day.closed?0:Math.ceil(base*percent(day.pct[dept])/100-1e-9);return n===1?"עובד אחד":n+" עובדים"}
@@ -263,7 +302,9 @@ function calendarCard(){
     (s.starts.length?'<p>👤 מתחילים לעבוד: '+esc(s.starts.join(", "))+'</p>':'');
   return'<section class="card cal" id="calendar" dir="rtl" lang="he"><h2>לוח שנה · '+first.toLocaleDateString("he-IL",{month:"long",year:"numeric"})+'</h2>'+
     '<div class="calnav pad"><button type="button" class="btn secondary" data-cal="-1">חודש קודם</button><button type="button" class="btn secondary" data-cal="0">היום</button><button type="button" class="btn secondary" data-cal="1">חודש הבא</button></div>'+
-    '<div class="calgrid">'+cells.join("")+'</div><div class="detail pad" aria-live="polite">'+detail+'</div></section>';
+    '<div class="calgrid">'+cells.join("")+'</div><div class="detail pad" aria-live="polite">'+detail+'</div>'+
+    '<div class="pad"><button type="button" class="btn primary big" data-holidays'+(holBusy?" disabled":"")+' style="margin-top:12px">'+(holBusy?"מעדכן…":"🕎 עדכון חגים")+'</button>'+
+    '<p class="credit">מקור החגים: <a href="https://www.hebcal.com" target="_blank" rel="noopener">Hebcal.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></div></section>';
 }
 function keyed(key,value){var o={};o[key]=value;return o}
 function moveCalendar(step){
@@ -474,6 +515,7 @@ app.addEventListener("change",function(e){
 });
 app.addEventListener("click",function(e){
   var save=e.target.closest("[data-saveweek]");if(save){saveWeek(save);return}
+  if(e.target.closest("[data-holidays]")){updateHolidays();return}
   var nav=e.target.closest("[data-cal]");if(nav){moveCalendar(+nav.dataset.cal);var back=app.querySelector('[data-cal="'+nav.dataset.cal+'"]');if(back)back.focus();return}
   var cell=e.target.closest("[data-day]");if(cell){calSel=cell.dataset.day;render();var same=app.querySelector('[data-day="'+calSel+'"]');if(same)same.focus({preventScroll:true});return}
   if(e.target.closest("[data-addcand]")){$("candNote").textContent=conn?"This candidate will be saved to your Airtable base.":"Demo mode: the candidate will not be saved. Connect to Airtable to save.";openDialog("candDlg");return}

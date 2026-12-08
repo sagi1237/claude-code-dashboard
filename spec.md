@@ -175,7 +175,9 @@ Nunito everywhere, base 16 px, key figures 30 to 40 px bold, tabular figures for
 6. **Starting soon:** hires starting within 14 days.
 7. **Onboarding by stage:** horizontal bars, count of hires per stage (Offer Signed, Paperwork, Training, First Shifts, Complete).
 8. **Candidates:** one card per applicant (name, position, team, date applied, optional Call and Email buttons, stage selector), a count per stage and a large "Add Candidate" button. The team filter applies.
-9. **Bottom tab bar** (including Candidates) and the floating "+" button.
+9. **Weekly hours and staffing** (shown first, under the KPI cards, in Hebrew right-to-left): one card per day, Sunday to Friday of the coming week, with a "closed" checkbox, opening and closing times, a staffing percentage for each of the four departments (100% = regular day, 0 to 300) with the matching number of employees, notes, and one large save button.
+10. **Calendar** (below the weekly hours, Hebrew right-to-left): month grid, Sunday first, with previous, today and next buttons. A day is closed (Saturday, a "Closed" holiday, or marked closed) or busy (a "Busy" holiday or any department above 100%); icons also mark entered hours and new hires starting. Tapping a day shows its details underneath. Hours entered by management override the holiday calendar. On phones the card uses the full width and day cells are about 49 × 56 px, the one exception to the 56 × 56 target.
+11. **Bottom tab bar** (including Candidates) and the floating "+" button.
 
 ## 6. Onboarding checklist (standard template)
 
@@ -215,7 +217,9 @@ Status is derived: overdue tasks → Needs attention; start date in the future �
 - Live mode: "Connect to Airtable" takes a base ID and a personal access token. The token is kept for that browser tab only and sent only to Airtable. "Add New Hire" saves the hire, an Airtable automation creates the checklist tasks, and the dashboard reloads until they appear.
 - Live mode is meant for the owner of the token on their own device; it is not a login system for the team.
 - Candidate stages: New → Phone Screen → Interview → Trial Shift → Offer → Hired, or Rejected. In live mode, candidates are read from and saved to the Airtable `Candidates` table (`Name`, `Position`, `Team`, `Stage`, `Applied Date`, `Phone`, `Email`, `Notes`). Candidate details are personal data, with the same care as employee data. "Hired" does not create a new hire automatically.
-- Filter chips update all cards together.
+- Weekly hours: saved to the Airtable `Weekly Hours` table, one row per date (saving again updates the row). Regular staff per department comes from the `Departments` table; employees = percentage × regular staff, rounded up. A closed day saves 0% and no times. A save needs both times or neither, with closing after opening. Unsaved typing is kept when the screen reloads. Shabbat is not listed. Assigning named employees to shifts is not included.
+- Live mode reloads from Airtable every 5 minutes (skipped while a field has focus) and with "Refresh".
+- Filter chips update all cards together (the weekly hours always show all departments).
 - Empty state: logo plus "No new hires in this team yet."
 
 ## 9. Accessibility

@@ -70,6 +70,24 @@ dialog label{display:grid;gap:6px;font-weight:800}
 dialog input,dialog select,.cand select{width:100%;min-width:0;min-height:56px;padding:0 14px;border-radius:16px;border:2px solid var(--gold);background:#fff;color:inherit;font:700 18px Nunito,system-ui,sans-serif}
 .err{color:var(--berry);font-weight:800}.err:empty{display:none}
 .btn:disabled{opacity:.5;cursor:wait}
+.week{grid-column:1/-1}.days{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
+.dayc{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.dayc h3{font-size:18px;color:var(--brown)}.dayc label{display:grid;gap:4px;font-weight:800;font-size:14px;min-width:0}
+.dayc input:not([type=checkbox]){width:100%;min-width:0;min-height:56px;padding:0 10px;border-radius:14px;border:2px solid var(--gold);background:#fff;color:inherit;font:700 18px Nunito,system-ui,sans-serif}
+.dayc input:disabled{opacity:.45}
+.dayc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dayc label.off{display:flex;align-items:center;gap:12px;min-height:56px;font-size:16px}.off input{width:28px;height:28px;accent-color:var(--berry)}
+.who{font-weight:700;opacity:.75;font-size:13px;min-height:18px}
+@media(min-width:600px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cal{grid-column:1/-1;margin:0 -16px;padding:18px 2px;border-radius:0}.cal h2,.cal .pad{padding:0 14px}
+.calnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}.calnav .btn{padding:0 6px;font-size:16px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.calgrid .wd{text-align:center;font-weight:800;font-size:13px}
+.cell{min-width:0;min-height:56px;padding:4px 1px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden}
+.cell b{font-size:16px}.cell .ic{font-size:12px;line-height:1;white-space:nowrap}.cell small{display:none;font-size:12px;font-weight:700;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.cell.closed{background:#FBEAE6}.cell.busy{background:#FCEBD5}.cell.now{border:2px solid var(--teal)}.cell[aria-pressed=true]{outline:3px solid var(--brown);outline-offset:-3px}
+.detail{margin-top:12px;display:grid;gap:8px;justify-items:start;font-weight:700}.detail h3{font-size:18px;color:var(--brown)}
+@media(min-width:600px){.cal{margin:0;padding:18px 12px;border-radius:20px}.cell{min-height:84px}.cell small{display:block}}
 @media(min-width:600px){dialog{margin:auto;border-radius:24px}}
 @media(min-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:1/-1}.chips{margin:0;padding:16px 0 6px}.chip{flex:0 0 auto}.head h1{font-size:26px}.acts{grid-template-columns:1fr 1fr}}
 @media(min-width:1024px){.kpis{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.span2{grid-column:span 2}}
@@ -149,6 +167,13 @@ var demoC=C;
 // conn is null in demo mode. When connected it holds {base, token} for this tab only.
 var demo=H,conn=null,loaded=false,loadSeq=0,stepCount=0,KEY="hrAirtable";
 var team="All",app=document.getElementById("app");
+// Weekly opening hours and staffing, Sunday to Friday of the coming week.
+var DEPTS=[["Kitchen","מטבח"],["Counter","דלפק"],["Delivery","משלוחים"],["Admin","מנהלה"]];
+var weekStart=d(7-today.getDay()),weekDirty=false,weekMsg="";
+// W holds the six days (null if the base has no Weekly Hours table). B holds regular staff per department.
+var demoB={Kitchen:4,Counter:3,Delivery:2,Admin:1},B=demoB,W=makeWeek([],[]);
+// Calendar: rows of the Weekly Hours and Holiday Calendar tables.
+var HOURS=[],HOLIDAYS=[],calMonth=new Date(today.getFullYear(),today.getMonth(),1).getTime(),calSel=isoDay(today.getTime());
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
 function ini(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(function(x){return x[0]}).join("")}
@@ -161,11 +186,11 @@ function toast(m){var t=document.getElementById("toast");t.textContent=m;t.class
 function render(){
   if(conn&&!loaded){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>Loading your data. If this stays, tap Refresh.</p></div>';return}
   var L=H.filter(function(h){return team==="All"||h.team===team});
-  if(!L.length){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>No new hires in this team yet.</p></div><div class="grid">'+candidatesCard()+'</div>';return}
+  if(!L.length){app.innerHTML='<div class="card empty"><img src="logo.png" alt="The Bakery Shop"><p>No new hires in this team yet.</p></div><div class="grid">'+weekCard()+calendarCard()+candidatesCard()+'</div>';return}
   var od=0,prog=0,done=0,days=[];L.forEach(function(h){od+=over(h).length;if(pct(h)<100)prog++;else done++});
   var month=L.filter(function(h){return new Date(h.start).getMonth()===today.getMonth()}).length;
   var html='<section class="kpis" aria-label="Key figures">'+
-   k("New Hires This Month",month)+k("In Progress",prog)+k("Overdue Tasks",od,od>0)+k("Avg Days to Complete",conn?"–":"14")+'</section><div class="grid">';
+   k("New Hires This Month",month)+k("In Progress",prog)+k("Overdue Tasks",od,od>0)+k("Avg Days to Complete",conn?"–":"14")+'</section><div class="grid">'+weekCard()+calendarCard();
   html+='<section class="card span2" id="hires"><h2>Onboarding pipeline</h2><div class="grid" style="margin-top:0">'+L.map(function(h){
     var s=status(h),i=H.indexOf(h);return'<article class="hire"><div class="top"><div class="av" aria-hidden="true">'+esc(ini(h.name))+'</div><div class="n"><b>'+esc(h.name)+'</b><small>'+esc(h.role)+' · starts '+dstr(h.start)+'</small></div></div>'+
     '<div><span class="badge '+s[0]+'">'+s[1]+'</span></div><div><div class="pct"><span>Progress</span><span>'+pct(h)+'%</span></div><div class="bar" role="progressbar" aria-valuenow="'+pct(h)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct(h)+'%"></i></div></div>'+
@@ -179,6 +204,72 @@ function render(){
   var st=[0,0,0,0,0],names=["Offer signed","Paperwork","Training","First shifts","Complete"];L.forEach(function(h){st[stage(h)]++});
   html+='<section class="card" id="team"><h2>Onboarding by stage</h2>'+names.map(function(n,i){return'<div class="stage"><span>'+n+'</span><div class="bar"><i style="width:'+st[i]/L.length*100+'%"></i></div><span>'+st[i]+'</span></div>'}).join("")+'</section>'+candidatesCard()+'</div>';
   app.innerHTML=html;
+}
+function clock(s){var m=/^(\d{1,2}):(\d\d)/.exec(String(s||"").trim());return m&&+m[1]<24&&+m[2]<60?("0"+m[1]).slice(-2)+":"+m[2]:""}
+function makeWeek(rows,holidays){
+  return[0,1,2,3,4,5].map(function(i){
+    var date=addDays(weekStart,i),iso=isoDay(date);
+    var f=(rows.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso})[0]||{}).fields;
+    var day={date:date,iso:iso,saved:!!f,open:"",close:"",closed:false,notes:"",pct:{},holiday:holidays.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso}).map(function(r){return[r.fields["Name"],{Closed:"סגור",Busy:"עמוס"}[r.fields["Day Type"]]].filter(Boolean).join(" · ")}).join(", ")};
+    if(f){day.open=clock(f["Open Time"]);day.close=clock(f["Close Time"]);day.closed=!!f["Closed"];day.notes=f["Notes"]||""}
+    DEPTS.forEach(function(x){var v=f&&f[x[0]+" %"];day.pct[x[0]]=typeof v==="number"?Math.round(v*100):100});
+    return day;
+  });
+}
+function percent(v){v=parseInt(v,10);return isNaN(v)?100:Math.min(300,Math.max(0,v))}
+function who(day,dept){var base=B&&B[dept];if(typeof base!=="number")return"";var n=day.closed?0:Math.ceil(base*percent(day.pct[dept])/100-1e-9);return n===1?"עובד אחד":n+" עובדים"}
+function weekCard(){
+  var head='<section class="card week" id="week" dir="rtl" lang="he"><h2>שעות ומשמרות לשבוע הקרוב</h2>';
+  if(!W)return head+'<p>לא ניתן לקרוא את הטבלה Weekly Hours. בדקו שהיא קיימת בבסיס ושלטוקן יש גישה אליה.</p></section>';
+  return head+'<p class="note">100% = מצבה מלאה ביום רגיל</p><div class="days">'+W.map(function(day,i){
+    var date=new Date(day.date),off=day.closed?" disabled":"";
+    function field(label,key,type,value,extra){return'<label>'+label+'<input type="'+type+'" data-wk="'+i+'" data-f="'+key+'" value="'+esc(value)+'"'+(extra||"")+off+'></label>'}
+    return'<article class="dayc"><h3>'+date.toLocaleDateString("he-IL",{weekday:"long"})+' '+date.getDate()+'/'+(date.getMonth()+1)+'</h3>'+
+      (day.holiday?'<span class="badge soon">'+esc(day.holiday)+'</span>':'')+
+      '<label class="off"><input type="checkbox" data-wk="'+i+'" data-f="closed"'+(day.closed?" checked":"")+'>סגור ביום זה</label>'+
+      '<div class="two">'+field("שעת פתיחה","open","time",day.open)+field("שעת סגירה","close","time",day.close)+'</div>'+
+      '<div class="two">'+DEPTS.map(function(x){return'<div>'+field(x[1]+" %",x[0],"number",day.closed?0:day.pct[x[0]],' min="0" max="300" step="10" inputmode="numeric"')+'<span class="who" data-who="'+i+x[0]+'">'+who(day,x[0])+'</span></div>'}).join("")+'</div>'+
+      field("הערות","notes","text",day.notes,' maxlength="200"')+'</article>';
+  }).join("")+'</div><p class="err" role="alert">'+esc(weekMsg)+'</p><button class="btn primary big" data-saveweek>💾 שמירת שעות השבוע</button></section>';
+}
+function onDate(rows,iso){return rows.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso})}
+function dayInfo(date){
+  var iso=isoDay(date),hol=onDate(HOLIDAYS,iso),f=(onDate(HOURS,iso)[0]||{}).fields,sat=new Date(date).getDay()===6;
+  function is(type){return hol.some(function(r){return r.fields["Day Type"]===type})}
+  // Hours entered by management override the holiday calendar.
+  var closed=f?!!f["Closed"]:sat||is("Closed");
+  return{iso:iso,fields:f,closed:closed,busy:!closed&&(is("Busy")||!!f&&DEPTS.some(function(x){return f[x[0]+" %"]>1})),
+    hours:f&&!closed&&clock(f["Open Time"])&&clock(f["Close Time"])?clock(f["Open Time"])+"–"+clock(f["Close Time"]):"",
+    names:hol.map(function(r){return r.fields["Name"]||""}).filter(Boolean).concat(sat?["שבת"]:[]),
+    starts:H.filter(function(h){return(team==="All"||h.team===team)&&isoDay(h.start)===iso}).map(function(h){return h.name})};
+}
+function calendarCard(){
+  var first=new Date(calMonth),count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+  var cells=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].map(function(w){return'<span class="wd">'+w+'</span>'});
+  for(var b=0;b<first.getDay();b++)cells.push('<span></span>');
+  for(var n=1;n<=count;n++){
+    var date=addDays(calMonth,n-1),x=dayInfo(date);
+    var label=[n,x.closed?"סגור":x.busy?"עמוס":"",x.names.join(", "),x.hours,x.starts.length?"עובד חדש מתחיל":""].filter(Boolean).join(", ");
+    cells.push('<button type="button" class="cell'+(x.closed?" closed":x.busy?" busy":"")+(x.iso===isoDay(d(0))?" now":"")+'" data-day="'+x.iso+'" aria-pressed="'+(x.iso===calSel)+'" aria-label="'+esc(label)+'"><b>'+n+'</b><span class="ic">'+
+      (x.closed?"⛔":x.busy?"🔥":x.hours?"🕒":"")+(x.starts.length?"👤":"")+'</span><small>'+esc(x.names[0]||x.hours)+'</small></button>');
+  }
+  var s=dayInfo(parseDay(calSel)),f=s.fields;
+  var detail='<h3>'+new Date(parseDay(calSel)).toLocaleDateString("he-IL",{weekday:"long",day:"numeric",month:"long"})+'</h3>'+
+    '<span class="badge '+(s.closed?"warn":s.busy?"soon":"ok")+'">'+(s.closed?"⛔ סגור":s.busy?"🔥 עמוס":"✔ יום רגיל")+'</span>'+
+    (s.names.length?'<p>'+esc(s.names.join(", "))+'</p>':'')+
+    (s.hours?'<p>🕒 <bdi>'+s.hours+'</bdi></p>':!s.closed?'<p>טרם הוזנו שעות.</p>':'')+
+    (f&&!s.closed?'<p>'+DEPTS.map(function(x){var p=typeof f[x[0]+" %"]==="number"?Math.round(f[x[0]+" %"]*100):100,people=who({closed:false,pct:keyed(x[0],p)},x[0]);return x[1]+" "+p+"%"+(people?" ("+people+")":"")}).join(" · ")+'</p>':'')+
+    (f&&f["Notes"]?'<p>📝 '+esc(f["Notes"])+'</p>':'')+
+    (s.starts.length?'<p>👤 מתחילים לעבוד: '+esc(s.starts.join(", "))+'</p>':'');
+  return'<section class="card cal" id="calendar" dir="rtl" lang="he"><h2>לוח שנה · '+first.toLocaleDateString("he-IL",{month:"long",year:"numeric"})+'</h2>'+
+    '<div class="calnav pad"><button type="button" class="btn secondary" data-cal="-1">חודש קודם</button><button type="button" class="btn secondary" data-cal="0">היום</button><button type="button" class="btn secondary" data-cal="1">חודש הבא</button></div>'+
+    '<div class="calgrid">'+cells.join("")+'</div><div class="detail pad" aria-live="polite">'+detail+'</div></section>';
+}
+function keyed(key,value){var o={};o[key]=value;return o}
+function moveCalendar(step){
+  var m=new Date(calMonth),now=new Date(today);
+  var next=step?new Date(m.getFullYear(),m.getMonth()+step,1):new Date(now.getFullYear(),now.getMonth(),1);
+  calMonth=next.getTime();calSel=isoDay(step?calMonth:today.getTime());render();
 }
 function candidatesCard(){
   var head='<section class="card span2" id="candidates"><h2>Candidates</h2>';
@@ -221,13 +312,23 @@ function fetchData(c){
   .then(function(tasks){return listAll(c,"Candidates").then(function(r){return r.filter(function(x){return x.fields["Name"]}).map(toCandidate)})
   // A base without this table still shows the rest of the dashboard.
   .catch(function(err){if(err.status===403||err.status===404)return null;throw err})
-  .then(function(candidates){return{candidates:candidates,stepCount:Object.keys(steps).length,hires:hires.filter(function(h){return h.fields["Name"]}).map(function(h){var f=h.fields;
+  .then(function(candidates){var hours,staff,holidays;
+  return optional(c,"Weekly Hours").then(function(r){hours=r;return optional(c,"Departments")})
+  .then(function(r){staff=r;return optional(c,"Holiday Calendar")})
+  .then(function(r){holidays=r;return{hours:hours,staff:staff,holidays:holidays,candidates:candidates,stepCount:Object.keys(steps).length,hires:hires.filter(function(h){return h.fields["Name"]}).map(function(h){var f=h.fields;
     return{id:h.id,name:String(f["Name"]),role:f["Role"]||"",team:f["Team"]||"",start:day(f["Start Date"]),tasks:tasks.filter(function(t){return(t.fields["Hire"]||[]).indexOf(h.id)>-1}).map(function(t){
       var s=steps[(t.fields["Checklist Step"]||[])[0]]||{};
-      return{id:t.id,order:s["Step"]||99,n:s["Task"]||t.fields["Task Name"]||"Task",due:day(t.fields["Due"]||t.fields["Due Date"]),done:!!t.fields["Done"]}}).sort(function(a,b){return a.order-b.order})}})}})});
+      return{id:t.id,order:s["Step"]||99,n:s["Task"]||t.fields["Task Name"]||"Task",due:day(t.fields["Due"]||t.fields["Due Date"]),done:!!t.fields["Done"]}}).sort(function(a,b){return a.order-b.order})}})}})})});
 }
+// null when the base has no such table.
+function optional(c,table){return listAll(c,table).catch(function(err){if(err.status===403||err.status===404)return null;throw err})}
 function toCandidate(r){var f=r.fields;return{id:r.id,name:String(f["Name"]),position:f["Position"]||"",team:f["Team"]||"",stage:f["Stage"]||"New",applied:f["Applied Date"]?day(f["Applied Date"]):null,phone:String(f["Phone"]||""),email:String(f["Email"]||"")}}
-function apply(data){C=data.candidates;H=data.hires;stepCount=data.stepCount;loaded=true;showMode();render()}
+function apply(data){
+  B={};(data.staff||[]).forEach(function(r){B[r.fields["Team"]]=r.fields["Regular Staff"]});
+  // Unsaved typing is not overwritten by a reload.
+  if(!weekDirty){W=data.hours?makeWeek(data.hours,data.holidays||[]):null;weekMsg=""}
+  HOURS=data.hours||[];HOLIDAYS=data.holidays||[];
+  C=data.candidates;H=data.hires;stepCount=data.stepCount;loaded=true;showMode();render()}
 // Only the newest request may update the screen.
 function load(){var c=conn,seq=++loadSeq;return fetchData(c).then(function(data){if(c===conn&&seq===loadSeq)apply(data)})}
 function showMode(){
@@ -235,7 +336,7 @@ function showMode(){
   $("connect").hidden=!!conn;$("refresh").hidden=$("disconnect").hidden=!conn;
   $("foot").textContent=conn?"Connected to your Airtable base":"Mock data for demonstration. Changes are not saved.";
 }
-function disconnect(){conn=null;loaded=false;H=demo;C=demoC;try{sessionStorage.removeItem(KEY)}catch(e){}showMode();render()}
+function disconnect(){conn=null;loaded=false;H=demo;C=demoC;B=demoB;W=makeWeek([],[]);weekDirty=false;weekMsg="";HOURS=[];HOLIDAYS=[];try{sessionStorage.removeItem(KEY)}catch(e){}showMode();render()}
 function failed(err){if(err.status===401){disconnect();openDialog("connectDlg",err.message)}else toast(err.message)}
 
 // Dialogs
@@ -260,7 +361,7 @@ onSubmit("connectForm",function(v,dlg){
   var c={base:base,token:v.token},mine=attempt;
   return fetchData(c).then(function(data){
     if(mine!==attempt)return; // cancelled while connecting
-    conn=c;loadSeq++;try{sessionStorage.setItem(KEY,JSON.stringify(c))}catch(e){}
+    conn=c;loadSeq++;weekDirty=false;try{sessionStorage.setItem(KEY,JSON.stringify(c))}catch(e){}
     dlg.close();cancelConnect();apply(data);toast("Connected to Airtable");
   });
 });
@@ -325,8 +426,56 @@ function setStage(select){
     if(c!==conn)return;loadSeq++;done();showMode();
   }).catch(function(err){if(c===conn){render();failed(err)}});
 }
-app.addEventListener("change",function(e){if(e.target.dataset.stage)setStage(e.target)});
+// Weekly hours
+app.addEventListener("input",function(e){
+  var t=e.target,i=t.dataset.wk;if(i===undefined||t.type==="checkbox")return;
+  var day=W[+i],key=t.dataset.f;weekDirty=true;
+  if(key==="open"||key==="close"||key==="notes"){day[key]=t.value;return}
+  day.pct[key]=t.value;var label=app.querySelector('[data-who="'+i+key+'"]');if(label)label.textContent=who(day,key);
+});
+function typed(week){return JSON.stringify(week.map(function(x){return[x.open,x.close,x.closed,x.notes,x.pct]}))}
+function saveWeek(button){
+  var c=conn,records=[],problem="";
+  W.forEach(function(day){
+    var name=new Date(day.date).toLocaleDateString("he-IL",{weekday:"long"});
+    var changed=day.saved||day.closed||day.open||day.close||day.notes||DEPTS.some(function(x){return percent(day.pct[x[0]])!==100});
+    if(!changed)return;
+    if(!day.closed&&(day.open||day.close)){
+      if(!day.open||!day.close)problem=problem||"ב"+name+" חסרה שעת פתיחה או סגירה";
+      else if(day.close<=day.open)problem=problem||"ב"+name+" שעת הסגירה צריכה להיות אחרי שעת הפתיחה";
+    }
+    var f={"Date":day.iso,"Open Time":day.closed?"":day.open,"Close Time":day.closed?"":day.close,"Closed":day.closed,"Notes":day.notes};
+    DEPTS.forEach(function(x){f[x[0]+" %"]=day.closed?0:percent(day.pct[x[0]])/100});
+    records.push({fields:f});
+  });
+  weekMsg=problem||(records.length?"":"לא הוזנו שעות לשמירה");
+  var line=app.querySelector("#week .err");if(line)line.textContent=weekMsg;
+  if(weekMsg)return;
+  if(!c){toast("מצב הדגמה: השעות לא נשמרו");return}
+  button.disabled=true;
+  var sent=JSON.stringify(W);
+  // Upsert on the date, so saving twice does not create a second row.
+  airtable(c,"Weekly Hours","PATCH",{performUpsert:{fieldsToMergeOn:["Date"]},records:records}).then(function(){
+    if(c!==conn)return;loadSeq++;
+    W.forEach(function(day){if(records.some(function(r){return r.fields["Date"]===day.iso}))day.saved=true});
+    // Stay "dirty" if something was typed while saving.
+    if(typed(W)===typed(JSON.parse(sent)))weekDirty=false;
+    // Show the saved hours in the calendar right away.
+    HOURS=HOURS.filter(function(old){return!records.some(function(r){return r.fields["Date"]===String(old.fields["Date"]).slice(0,10)})}).concat(records);
+    showMode();render();toast("שעות השבוע נשמרו");
+  }).catch(function(err){button.disabled=false;failed(err)});
+}
+app.addEventListener("change",function(e){
+  var t=e.target;if(t.dataset.stage){setStage(t);return}
+  if(t.dataset.f!=="closed")return;
+  var day=W[+t.dataset.wk];day.closed=t.checked;weekDirty=true;
+  if(!t.checked&&DEPTS.every(function(x){return percent(day.pct[x[0]])===0}))DEPTS.forEach(function(x){day.pct[x[0]]=100});
+  render();var again=app.querySelector('[data-wk="'+t.dataset.wk+'"][data-f="closed"]');if(again)again.focus();
+});
 app.addEventListener("click",function(e){
+  var save=e.target.closest("[data-saveweek]");if(save){saveWeek(save);return}
+  var nav=e.target.closest("[data-cal]");if(nav){moveCalendar(+nav.dataset.cal);var back=app.querySelector('[data-cal="'+nav.dataset.cal+'"]');if(back)back.focus();return}
+  var cell=e.target.closest("[data-day]");if(cell){calSel=cell.dataset.day;render();var same=app.querySelector('[data-day="'+calSel+'"]');if(same)same.focus({preventScroll:true});return}
   if(e.target.closest("[data-addcand]")){$("candNote").textContent=conn?"This candidate will be saved to your Airtable base.":"Demo mode: the candidate will not be saved. Connect to Airtable to save.";openDialog("candDlg");return}
   var t=e.target.closest(".task");if(t){markDone(t);return}
   var n=e.target.closest("[data-nudge]");if(n){toast("No reminder was sent to "+H[+n.dataset.nudge].name.split(" ")[0]+". Reminders are not built yet.");return}
@@ -335,6 +484,10 @@ app.addEventListener("click",function(e){
 $("fab").addEventListener("click",function(){$("addNote").textContent=conn?"This worker will be saved to your Airtable base.":"Demo mode: the worker will not be saved. Connect to Airtable to save.";openDialog("addDlg")});
 document.querySelectorAll("nav a").forEach(function(a){a.addEventListener("click",function(){document.querySelectorAll("nav a").forEach(function(x){x.removeAttribute("aria-current")});a.setAttribute("aria-current","page")})});
 document.getElementById("today").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+// Pick up changes made in Airtable every 5 minutes, but never while someone is typing.
+setInterval(function(){
+  if(conn&&loaded&&!document.hidden&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))load().catch(failed);
+},300000);
 try{conn=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
 if(conn){H=[];C=[];showMode();render();load().catch(failed)}else{showMode();render()}
 })();

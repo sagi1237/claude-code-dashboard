@@ -25,6 +25,8 @@ Tracks every new hire from signed offer to a confident first month.
 
 - **Add New Hire:** the "+" button opens a form (name, role, team, start date).
 - **Candidates:** job applicants with position, team, date applied, optional Call and Email buttons, and a stage you can change (New, Phone Screen, Interview, Trial Shift, Offer, Hired, Rejected). "Add Candidate" adds one. Setting "Hired" does not create a new hire; add them with "+".
+- **Weekly hours and staffing** (in Hebrew): for Sunday to Friday of the coming week, management enters opening and closing times or marks the day closed, and sets each department's staffing as a percentage of a regular day (100%). The matching number of employees is shown, rounded up. In live mode it is saved to Airtable; holidays listed in the `Holiday Calendar` table appear next to the date.
+- **Calendar** (in Hebrew): a month view built from the `Weekly Hours` and `Holiday Calendar` tables and new hires' start dates. Closed and busy days are colored and marked; tap a day for its hours, staffing, notes and who starts. Hours entered by management override the holiday calendar. Connected mode reloads every 5 minutes and with **Refresh**; demo mode shows only sample start dates and Saturdays.
 - **Two modes:**
   - *Demo* (default): mock data. Changes are lost on reload.
   - *Live*: tap **Connect to Airtable**. The dashboard shows your base, and saves new hires, ticked tasks and candidates to it.
@@ -33,7 +35,7 @@ Send Reminder only shows a message in this prototype. "Avg Days to Complete" is 
 
 ### Connect to Airtable
 
-You need an Airtable base with the tables `New Hires`, `Checklist Template` and `Onboarding Tasks`, and an automation that creates the checklist tasks for each new hire. The automation must be switched on. The Candidates section also needs a `Candidates` table with the fields `Name`, `Position`, `Team`, `Stage`, `Applied Date`, `Phone` and `Email`.
+You need an Airtable base with the tables `New Hires`, `Checklist Template` and `Onboarding Tasks`, and an automation that creates the checklist tasks for each new hire. The automation must be switched on. The Candidates section also needs a `Candidates` table with the fields `Name`, `Position`, `Team`, `Stage`, `Applied Date`, `Phone` and `Email`. Weekly hours need a `Weekly Hours` table (`Date`, `Open Time`, `Close Time`, `Closed`, `Notes`, `Kitchen %`, `Counter %`, `Delivery %`, `Admin %`) and a `Departments` table (`Team`, `Regular Staff`).
 
 1. [Create a personal access token](https://airtable.com/create/tokens) with the scopes `data.records:read` and `data.records:write`, limited to the HR onboarding base only.
 2. Open the dashboard, tap **Connect to Airtable**, and enter the base ID (or the base's link) and the token.

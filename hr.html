@@ -174,7 +174,7 @@ var weekStart=d(7-today.getDay()),weekDirty=false,weekMsg="";
 // W holds the six days (null if the base has no Weekly Hours table). B holds regular staff per department.
 var demoB={Kitchen:4,Counter:3,Delivery:2,Admin:1},B=demoB,W=makeWeek([],[]);
 // Calendar: rows of the Weekly Hours and Holiday Calendar tables.
-var HOURS=[],HOLIDAYS=[],calMonth=new Date(today.getFullYear(),today.getMonth(),1).getTime(),calSel=isoDay(today.getTime()),holBusy=false;
+var HOURS=[],HOLIDAYS=[],calMonth=new Date(today.getFullYear(),today.getMonth(),1).getTime(),calSel=isoDay(today.getTime()),holBusy=false,weekSaving=false;
 // The bakery's rules for each holiday, matched on Hebcal's English name. First match wins; other days are skipped.
 var RULES=[[/^(Erev Pesach|Pesach )/,"Closed"],[/^(Yom Kippur|Rosh Hashana|Sukkot I$|Shmini Atzeret|Shavuot|Yom HaShoah|Yom HaZikaron$)/,"Closed"],
 [/^(Erev (Rosh Hashana|Yom Kippur|Sukkot|Shavuot|Purim)|Purim$|Chanukah)/,"Busy"],[/^(Sukkot (II|III|IV|V|VI|VII)\b|Yom HaAtzma'ut)/,"Open"]];
@@ -269,7 +269,7 @@ function weekCard(){
       '<div class="two">'+field("שעת פתיחה","open","time",day.open)+field("שעת סגירה","close","time",day.close)+'</div>'+
       '<div class="two">'+DEPTS.map(function(x){return'<div>'+field(x[1]+" %",x[0],"number",day.closed?0:day.pct[x[0]],' min="0" max="300" step="10" inputmode="numeric"')+'<span class="who" data-who="'+i+x[0]+'">'+who(day,x[0])+'</span></div>'}).join("")+'</div>'+
       field("הערות","notes","text",day.notes,' maxlength="200"')+'</article>';
-  }).join("")+'</div><p class="err" role="alert">'+esc(weekMsg)+'</p><button class="btn primary big" data-saveweek>💾 שמירת שעות השבוע</button></section>';
+  }).join("")+'</div><p class="err" role="alert">'+esc(weekMsg)+'</p><button class="btn primary big" data-saveweek'+(weekSaving?" disabled":"")+'>💾 שמירת שעות השבוע</button></section>';
 }
 function onDate(rows,iso){return rows.filter(function(r){return String(r.fields["Date"]).slice(0,10)===iso})}
 function dayInfo(date){
@@ -493,10 +493,24 @@ function saveWeek(button){
   var line=app.querySelector("#week .err");if(line)line.textContent=weekMsg;
   if(weekMsg)return;
   if(!c){toast("מצב הדגמה: השעות לא נשמרו");return}
-  button.disabled=true;
+  if(weekSaving)return;
+  weekSaving=true;button.disabled=true;
   var sent=JSON.stringify(W);
-  // Upsert on the date, so saving twice does not create a second row.
-  airtable(c,"Weekly Hours","PATCH",{performUpsert:{fieldsToMergeOn:["Date"]},records:records}).then(function(){
+  // Read the table first: dates that already have a row are updated, only new dates are added.
+  listAll(c,"Weekly Hours").then(function(rows){
+    var updates=[],creates=[];
+    records.forEach(function(r){
+      var same=onDate(rows,r.fields["Date"]);
+      if(same.length)same.forEach(function(row){updates.push({id:row.id,fields:r.fields})});
+      else creates.push(r);
+    });
+    function send(method,list){
+      if(!list.length)return Promise.resolve();
+      return airtable(c,"Weekly Hours",method,{records:list.slice(0,10)}).then(function(){return send(method,list.slice(10))});
+    }
+    return send("PATCH",updates).then(function(){return send("POST",creates)});
+  }).then(function(){
+    weekSaving=false;
     if(c!==conn)return;loadSeq++;
     W.forEach(function(day){if(records.some(function(r){return r.fields["Date"]===day.iso}))day.saved=true});
     // Stay "dirty" if something was typed while saving.
@@ -504,7 +518,7 @@ function saveWeek(button){
     // Show the saved hours in the calendar right away.
     HOURS=HOURS.filter(function(old){return!records.some(function(r){return r.fields["Date"]===String(old.fields["Date"]).slice(0,10)})}).concat(records);
     showMode();render();toast("שעות השבוע נשמרו");
-  }).catch(function(err){button.disabled=false;failed(err)});
+  }).catch(function(err){weekSaving=false;render();failed(err)});
 }
 app.addEventListener("change",function(e){
   var t=e.target;if(t.dataset.stage){setStage(t);return}

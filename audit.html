@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ביקורת דוחות כספיים לצד קונטו</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2433; --muted: #5d6677; --line: #e2e5ea;
+    --accent: #1f5f8b; --accent-soft: #e6f0f7;
+    --high: #b3261e; --high-soft: #fdecea; --med: #9a6700; --med-soft: #fff4d6; --low: #3f6212; --low-soft: #eef6e4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; }
+  header { background: var(--accent); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .sub { font-size: 13px; opacity: .85; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; min-height: 40px; }
+  button.primary, .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  header button, header .btn { border-color: rgba(255,255,255,.5); }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=file] { display: none; }
+  main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+  .notice { background: var(--accent-soft); border: 1px solid #c7dbea; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+  .settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .settings label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  select, input[type=text], input[type=number], input[type=date] { font: inherit; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; min-height: 38px; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  nav.tabs button { border-radius: 999px; }
+  nav.tabs button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card .k { font-size: 13px; color: var(--muted); }
+  .card .v { font-size: 22px; font-weight: 600; margin-top: 4px; direction: ltr; text-align: right; }
+  .card.high .v { color: var(--high); } .card.med .v { color: var(--med); } .card.ok .v { color: var(--low); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; overflow-x: auto; }
+  .panel h2 { font-size: 16px; margin: 0 0 10px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+  th { background: #f0f2f5; position: sticky; top: 0; font-weight: 600; white-space: nowrap; }
+  td.num, th.num { direction: ltr; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.group td { background: #f7f8fa; font-weight: 600; }
+  tr.total td { font-weight: 700; border-top: 2px solid var(--ink); }
+  tr.clickable { cursor: pointer; } tr.clickable:hover td { background: var(--accent-soft); }
+  .diff { color: var(--high); font-weight: 600; }
+  .sev { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .sev.high { background: var(--high-soft); color: var(--high); }
+  .sev.med { background: var(--med-soft); color: var(--med); }
+  .sev.low { background: var(--low-soft); color: var(--low); }
+  .checklist td:first-child { width: 36px; text-align: center; font-size: 18px; }
+  .ok { color: var(--low); } .bad { color: var(--high); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+  .adj-lines input { width: 100%; }
+  .adj-lines td { padding: 4px; }
+  .balance-msg { font-weight: 600; }
+  @media (max-width: 700px) { header h1 { font-size: 17px; } .card .v { font-size: 18px; } }
+  @media print { header .actions, nav.tabs, .settings, .notice, .toolbar, .no-print { display: none !important; } section.tab { display: block !important; } body { background: #fff; } .panel { border: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ביקורת דוחות כספיים לצד קונטו</h1>
+    <div class="sub" id="fileInfo">לא נטען קובץ</div>
+  </div>
+  <div class="actions">
+    <label class="btn primary" for="fileInput">טעינת קובץ מבנה אחיד</label>
+    <input type="file" id="fileInput" accept=".txt,.TXT" multiple>
+    <button id="demoBtn">נתוני דוגמה</button>
+    <button id="printBtn">הדפסה</button>
+  </div>
+</header>
+
+<main>
+  <div class="notice">
+    טוענים את הקובץ <b>BKMVDATA.TXT</b> (ואם יש, גם <b>INI.TXT</b>) שהופק מתוכנת הנהלת החשבונות של הלקוח, אותו קובץ שנקלט בקונטו דרך <i>נתונים ← יבוא נתונים</i>.
+    הקובץ נקרא בדפדפן בלבד ולא נשלח לשום מקום. רענון הדף מוחק הכול, כולל הפקודות הנוספות שלא יוצאו.
+  </div>
+
+  <div class="settings">
+    <label>שנת המס
+      <input type="number" id="yearInput" min="2000" max="2100" style="width:110px">
+    </label>
+    <label>קידוד עברית
+      <select id="encSelect">
+        <option value="auto">זיהוי אוטומטי</option>
+        <option value="cp862">DOS ישן (CP862)</option>
+        <option value="windows-1255">Windows (1255)</option>
+        <option value="iso-8859-8">ISO-8859-8</option>
+      </select>
+    </label>
+    <label>סדר אותיות
+      <select id="orderSelect">
+        <option value="auto">זיהוי אוטומטי</option>
+        <option value="logical">רגיל (לוגי)</option>
+        <option value="visual">הפוך (ויזואלי)</option>
+      </select>
+    </label>
+    <label>סף מהותיות (₪)
+      <input type="number" id="matInput" value="10000" min="0" step="1000" style="width:130px">
+    </label>
+    <span class="muted" id="decodeInfo"></span>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="summary" class="active">סיכום</button>
+    <button data-tab="findings">ממצאים</button>
+    <button data-tab="tb">מאזן בוחן</button>
+    <button data-tab="ledger">כרטסת</button>
+    <button data-tab="adj">פקודות נוספות</button>
+  </nav>
+
+  <section class="tab active" id="tab-summary"><div class="empty">טענו קובץ BKMVDATA.TXT או לחצו "נתוני דוגמה".</div></section>
+  <section class="tab" id="tab-findings"></section>
+  <section class="tab" id="tab-tb"></section>
+  <section class="tab" id="tab-ledger"></section>
+  <section class="tab" id="tab-adj"></section>
+</main>
+
+<script>
+"use strict";
+/* ---------- Uniform structure (מבנה אחיד), BKMVDATA field layout: [name, start (0-based), length] ---------- */
+const LAYOUT = {
+  B100: { len: 317, fields: [
+    ['code',0,4],['recNo',4,9],['vat',13,9],['txn',22,10],['line',32,5],['batch',37,8],['type',45,15],
+    ['ref',60,20],['refType',80,3],['ref2',83,20],['refType2',103,3],['details',106,50],['date',156,8],
+    ['valueDate',164,8],['account',172,15],['counter',187,15],['sign',202,1],['cur',203,3],['amount',206,15],
+    ['fxAmount',221,15],['qty',236,12],['match1',248,10],['match2',258,10],['branch',268,7],['entryDate',275,8],
+    ['operator',283,9],['reserved',292,25]]},
+  B110: { len: 376, fields: [
+    ['code',0,4],['recNo',4,9],['vat',13,9],['account',22,15],['name',37,50],['tbCode',87,15],['tbName',102,30],
+    ['street',132,50],['house',182,10],['city',192,30],['zip',222,8],['country',230,30],['countryCode',260,2],
+    ['parent',262,15],['opening',277,15],['debit',292,15],['credit',307,15],['class',322,4],['partyVat',326,9],
+    ['branch',335,7],['fxOpening',342,15],['fxCur',357,3],['reserved',360,16]]}
+};
+const TEXT_FIELDS = new Set(['type','ref','ref2','details','name','tbName','street','city','country','operator']);
+
+/* ---------- Decoding ---------- */
+function decodeBytes(bytes, enc) {
+  if (enc === 'cp862') {
+    let s = '';
+    for (const b of bytes) s += b < 0x80 ? String.fromCharCode(b) : (b <= 0x9A ? String.fromCharCode(0x05D0 + b - 0x80) : '?');
+    return s;
+  }
+  return new TextDecoder(enc).decode(bytes);
+}
+function detectEncoding(bytes) {
+  let dos = 0, win = 0;
+  for (const b of bytes) { if (b >= 0x80 && b <= 0x9A) dos++; else if (b >= 0xE0 && b <= 0xFA) win++; }
+  if (dos === 0 && win === 0) return 'windows-1255';
+  return dos > win ? 'cp862' : 'windows-1255';
+}
+const HEB = /[\u05D0-\u05EA]/;
+// Visual (reversed) Hebrew to logical order. Applying it twice gives back the input.
+function flipVisual(s) {
+  if (!HEB.test(s)) return s;
+  const r = [...s].reverse().join('');
+  return r.replace(/[^\u05D0-\u05EA]+/g, run => {
+    const m = run.match(/^(\s*)(.*?)(\s*)$/s);
+    return m[1] + [...m[2]].reverse().join('') + m[3];
+  }).replace(/[()\[\]{}<>]/g, c => ({'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<'})[c]);
+}
+function detectVisual(texts) {
+  let start = 0, end = 0;
+  for (const t of texts) for (const w of t.match(/[\u05D0-\u05EA]{2,}/g) || []) {
+    if (/^[ךםןףץ]/.test(w)) start++;
+    if (/[ךםןףץ]$/.test(w)) end++;
+  }
+  return start > end;
+}
+
+/* ---------- Parsing ---------- */
+function parseAmount(s) {
+  s = (s || '').trim();
+  if (!s) return 0;
+  const neg = s.includes('-');
+  const clean = s.replace(/[+\-\s]/g, '');
+  let v = clean.includes('.') ? parseFloat(clean) : parseInt(clean, 10) / 100;
+  if (!isFinite(v)) v = 0;
+  return neg ? -v : v;
+}
+function parseDate(s) {
+  s = (s || '').trim();
+  if (!/^\d{8}$/.test(s) || s === '00000000') return null;
+  return s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8);
+}
+function splitRecord(line, layout) {
+  const o = {};
+  for (const [name, start, len] of layout.fields) o[name] = line.substr(start, len);
+  return o;
+}
+function parseBkmv(text, opts) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  const counts = {}, badLength = [];
+  const raw100 = [], raw110 = [];
+  for (const line of lines) {
+    const code = line.slice(0, 4);
+    counts[code] = (counts[code] || 0) + 1;
+    if (LAYOUT[code] && line.length !== LAYOUT[code].len) badLength.push({ code, len: line.length, expected: LAYOUT[code].len });
+    if (code === 'B100') raw100.push(splitRecord(line.padEnd(317), LAYOUT.B100));
+    else if (code === 'B110') raw110.push(splitRecord(line.padEnd(376), LAYOUT.B110));
+  }
+  let visual = opts.order === 'visual';
+  if (opts.order === 'auto') visual = detectVisual([...raw100.map(r => r.details), ...raw110.map(r => r.name)]);
+  const fix = r => { for (const k in r) { r[k] = r[k].trim(); if (visual && TEXT_FIELDS.has(k)) r[k] = flipVisual(r[k]); } return r; };
+  const moves = raw100.map(fix).map(r => {
+    let amt = parseAmount(r.amount);
+    let side = r.sign === '2' ? 'C' : 'D';
+    if (amt < 0) { amt = -amt; side = side === 'D' ? 'C' : 'D'; }
+    return { txn: r.txn.replace(/^0+(?=\d)/, ''), line: +r.line || 0, batch: r.batch, type: r.type, ref: r.ref, ref2: r.ref2,
+      details: r.details, date: parseDate(r.date), valueDate: parseDate(r.valueDate), account: r.account, counter: r.counter,
+      side, amount: Math.round(amt * 100) / 100, entryDate: parseDate(r.entryDate), operator: r.operator };
+  });
+  const accounts = raw110.map(fix).map(r => ({ account: r.account, name: r.name, tbCode: r.tbCode, tbName: r.tbName,
+    opening: parseAmount(r.opening), debit: parseAmount(r.debit), credit: parseAmount(r.credit), partyVat: r.partyVat }));
+  return { counts, badLength, moves, accounts, visual, lines: lines.length };
+}
+/* ---------- State ---------- */
+const state = { data: null, fileName: '', enc: '', bytes: null, adjustments: [], adjCounter: 0, ledgerAccount: '', findingFilter: 'all' };
+const $ = sel => document.querySelector(sel);
+const fmt = n => (n < 0 ? '-' : '') + Math.abs(n).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt0 = n => n.toLocaleString('he-IL');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const r2 = n => Math.round(n * 100) / 100;
+const near0 = n => Math.abs(n) < 0.005;
+const heDate = d => d ? d.slice(8,10) + '/' + d.slice(5,7) + '/' + d.slice(0,4) : '';
+
+/* ---------- Analysis ---------- */
+function analyse(data, year, materiality) {
+  const findings = [];
+  const add = (sev, check, text, extra = {}) => findings.push({ sev, check, text, ...extra });
+  const acc = new Map();
+  for (const a of data.accounts) acc.set(a.account, { ...a, mDebit: 0, mCredit: 0, lines: 0 });
+  const txns = new Map();
+  let totD = 0, totC = 0;
+  for (const m of data.moves) {
+    if (!acc.has(m.account)) acc.set(m.account, { account: m.account, name: '', tbCode: '', tbName: '', opening: 0, debit: 0, credit: 0, mDebit: 0, mCredit: 0, lines: 0, missing: true });
+    const a = acc.get(m.account);
+    a.lines++;
+    if (m.side === 'D') { a.mDebit += m.amount; totD += m.amount; } else { a.mCredit += m.amount; totC += m.amount; }
+    if (!txns.has(m.txn)) txns.set(m.txn, { d: 0, c: 0, lines: [] });
+    const t = txns.get(m.txn); t.lines.push(m); if (m.side === 'D') t.d += m.amount; else t.c += m.amount;
+  }
+  const checks = [];
+  const check = (name, ok, note) => checks.push({ name, ok, note });
+
+  // 1. File structure
+  if (data.badLength.length) {
+    const ex = data.badLength.slice(0, 3).map(b => `${b.code}: ${b.len} במקום ${b.expected}`).join('; ');
+    add('high', 'מבנה הקובץ', `${data.badLength.length} רשומות באורך שגוי (${ex})`);
+  }
+  check('אורך הרשומות תואם את המבנה האחיד (B100 = 317, B110 = 376)', !data.badLength.length, data.badLength.length ? `${data.badLength.length} חריגות` : '');
+
+  // 2. Overall balance
+  const overall = r2(totD - totC);
+  if (!near0(overall)) add('high', 'איזון כולל', `סך החובה שונה מסך הזכות ב-${fmt(overall)} ₪`, { amount: overall });
+  check('סך החובה שווה לסך הזכות בכל התנועות', near0(overall), near0(overall) ? '' : `הפרש ${fmt(overall)}`);
+
+  // 3. Unbalanced transactions
+  let unb = 0;
+  for (const [no, t] of txns) {
+    const d = r2(t.d - t.c);
+    if (!near0(d)) { unb++; add('high', 'פקודה לא מאוזנת', `פקודה ${no}: חובה ${fmt(t.d)}, זכות ${fmt(t.c)}`, { txn: no, amount: d, account: t.lines[0].account }); }
+  }
+  check('כל פקודה מאוזנת (חובה = זכות)', unb === 0, unb ? `${unb} פקודות` : '');
+
+  // 4. Accounts used in moves but missing from B110
+  const missing = [...acc.values()].filter(a => a.missing);
+  for (const a of missing) add('med', 'חשבון חסר באינדקס', `חשבון ${a.account} מופיע בתנועות אבל לא ברשימת החשבונות (B110)`, { account: a.account });
+  check('כל חשבון בתנועות קיים ברשימת החשבונות', !missing.length, missing.length ? `${missing.length} חשבונות` : '');
+
+  // 5. Ledger vs trial balance (B110 totals vs B100 sums)
+  let mism = 0;
+  for (const a of acc.values()) {
+    if (a.missing) continue;
+    const dd = r2(a.debit - a.mDebit), dc = r2(a.credit - a.mCredit);
+    if (!near0(dd) || !near0(dc)) {
+      mism++;
+      add('high', 'כרטסת מול מאזן בוחן', `חשבון ${a.account} ${a.name}: לפי B110 חובה ${fmt(a.debit)} / זכות ${fmt(a.credit)}, לפי התנועות חובה ${fmt(a.mDebit)} / זכות ${fmt(a.mCredit)}`, { account: a.account, amount: r2(dd - dc) });
+    }
+  }
+  check('סיכומי החשבונות (B110) תואמים את סכום התנועות (B100)', mism === 0, mism ? `${mism} חשבונות` : '');
+
+  // 6. Opening balances
+  const openSum = r2(data.accounts.reduce((s, a) => s + a.opening, 0));
+  if (!near0(openSum)) add('high', 'יתרות פתיחה', `סך יתרות הפתיחה אינו אפס: ${fmt(openSum)} ₪`, { amount: openSum });
+  check('יתרות הפתיחה מאוזנות', near0(openSum), near0(openSum) ? '' : `הפרש ${fmt(openSum)}`);
+
+  // 7. No trial balance code
+  const noCode = [...acc.values()].filter(a => !a.missing && !a.tbCode && !near0(a.opening + a.mDebit - a.mCredit));
+  for (const a of noCode) add('med', 'חשבון בלי סעיף מאזן', `חשבון ${a.account} ${a.name} עם יתרה ${fmt(a.opening + a.mDebit - a.mCredit)} ואין לו קוד מאזן בוחן`, { account: a.account });
+  check('לכל חשבון עם יתרה יש קוד מאזן בוחן', !noCode.length, noCode.length ? `${noCode.length} חשבונות` : '');
+
+  // 8. Dates outside the year, Saturdays, late postings
+  const yStart = `${year}-01-01`, yEnd = `${year}-12-31`;
+  let outside = 0, sat = 0, late = 0, noDate = 0;
+  const firstLines = [...txns.values()].map(t => t.lines[0]); // date checks once per entry, not per line
+  for (const m of firstLines) {
+    if (!m.date) { noDate++; add('med', 'תאריך חסר', `פקודה ${m.txn} שורה ${m.line}: אין תאריך אסמכתא`, { txn: m.txn, account: m.account, amount: m.amount }); continue; }
+    if (m.date < yStart || m.date > yEnd) { outside++; add('med', 'תאריך מחוץ לשנה', `פקודה ${m.txn}: תאריך ${heDate(m.date)} מחוץ לשנת ${year}`, { txn: m.txn, account: m.account, amount: m.amount }); }
+    else if (new Date(m.date + 'T12:00:00').getDay() === 6) { sat++; add('low', 'רישום בשבת', `פקודה ${m.txn}: תאריך ${heDate(m.date)} חל בשבת`, { txn: m.txn, account: m.account, amount: m.amount }); }
+    if (m.entryDate && m.entryDate > yEnd && m.date && m.date <= yEnd) { late++; add('low', 'נרשם אחרי סוף השנה', `פקודה ${m.txn}: תאריך ${heDate(m.date)}, נרשמה ב-${heDate(m.entryDate)} (פקודת סגירה או התאמה?)`, { txn: m.txn, account: m.account, amount: m.amount }); }
+  }
+  check(`כל התאריכים בתוך שנת ${year}`, outside === 0 && noDate === 0, [outside && `${outside} מחוץ לשנה`, noDate && `${noDate} בלי תאריך`].filter(Boolean).join(', '));
+
+  // 9. Large round amounts
+  let round = 0;
+  for (const m of data.moves) if (m.amount >= materiality && m.amount % 1000 === 0) { round++; add('low', 'סכום עגול גדול', `פקודה ${m.txn}: ${fmt(m.amount)} ₪ בחשבון ${m.account} (${m.details})`, { txn: m.txn, account: m.account, amount: m.amount }); }
+
+  // 10. Duplicates: same account, date, side, amount and reference in different transactions
+  const seen = new Map(); let dup = 0;
+  for (const m of data.moves) {
+    if (!m.ref) continue;
+    const key = [m.account, m.date, m.side, m.amount, m.ref].join('|');
+    const prev = seen.get(key);
+    if (prev && prev.txn !== m.txn && !seen.has(prev.txn + '>' + m.txn)) { seen.set(prev.txn + '>' + m.txn, 1); dup++; add('med', 'רישום כפול אפשרי', `פקודות ${prev.txn} ו-${m.txn}: אותו חשבון, תאריך, סכום (${fmt(m.amount)}) ואסמכתא ${m.ref}`, { txn: m.txn, account: m.account, amount: m.amount }); }
+    else if (!prev) seen.set(key, m);
+  }
+  check('אין רישומים כפולים (אותו חשבון, תאריך, סכום ואסמכתא)', dup === 0, dup ? `${dup} חשודים` : '');
+
+  // 11. Gaps in transaction numbers
+  const nums = [...txns.keys()].map(Number).filter(n => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 1; i < nums.length; i++) if (nums[i] - nums[i-1] > 1) gaps.push(nums[i] - nums[i-1] === 2 ? `${nums[i-1]+1}` : `${nums[i-1]+1}–${nums[i]-1}`);
+  if (gaps.length) add('low', 'חוסר ברצף הפקודות', `מספרי פקודות חסרים: ${gaps.slice(0, 15).join(', ')}${gaps.length > 15 ? ' ועוד' : ''}`);
+
+  // 12. Large entries without details or reference
+  let bare = 0;
+  for (const m of data.moves) if (m.amount >= materiality && !m.details && !m.ref) { bare++; add('low', 'בלי פרטים ואסמכתא', `פקודה ${m.txn}: ${fmt(m.amount)} ₪ בחשבון ${m.account} בלי פרטים ובלי אסמכתא`, { txn: m.txn, account: m.account, amount: m.amount }); }
+
+  const sevOrder = { high: 0, med: 1, low: 2 };
+  findings.sort((a, b) => sevOrder[a.sev] - sevOrder[b.sev]);
+  return { findings, checks, acc, txns, totD: r2(totD), totC: r2(totC), round, sat, late, gaps: gaps.length, bare };
+}
+
+/* ---------- Adjustments ---------- */
+function adjByAccount() {
+  const m = new Map();
+  for (const e of state.adjustments) for (const l of e.lines) {
+    const v = m.get(l.account) || 0;
+    m.set(l.account, r2(v + (l.dr || 0) - (l.cr || 0)));
+  }
+  return m;
+}
+
+/* ---------- Rendering ---------- */
+function render() {
+  if (!state.data) return;
+  const year = +$('#yearInput').value;
+  const mat = +$('#matInput').value || 0;
+  state.result = analyse(state.data, year, mat);
+  renderSummary(); renderFindings(); renderTB(); renderLedger(); renderAdj();
+}
+function renderSummary() {
+  const { data } = state, R = state.result;
+  const n = s => R.findings.filter(f => f.sev === s).length;
+  const accounts = [...R.acc.values()];
+  $('#tab-summary').innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="k">תנועות (B100)</div><div class="v">${fmt0(data.moves.length)}</div></div>
+      <div class="card"><div class="k">פקודות</div><div class="v">${fmt0(R.txns.size)}</div></div>
+      <div class="card"><div class="k">חשבונות (B110)</div><div class="v">${fmt0(data.accounts.length)}</div></div>
+      <div class="card"><div class="k">סך חובה</div><div class="v">${fmt(R.totD)}</div></div>
+      <div class="card"><div class="k">סך זכות</div><div class="v">${fmt(R.totC)}</div></div>
+      <div class="card ${n('high') ? 'high' : 'ok'}"><div class="k">ממצאים חמורים</div><div class="v">${n('high')}</div></div>
+      <div class="card ${n('med') ? 'med' : 'ok'}"><div class="k">ממצאים לבדיקה</div><div class="v">${n('med')}</div></div>
+      <div class="card"><div class="k">הערות</div><div class="v">${n('low')}</div></div>
+    </div>
+    <div class="panel">
+      <h2>בדיקות תקינות</h2>
+      <table class="checklist"><tbody>
+        ${R.checks.map(c => `<tr><td class="${c.ok ? 'ok' : 'bad'}">${c.ok ? '✔' : '✘'}</td><td>${esc(c.name)}</td><td class="muted">${esc(c.note || '')}</td></tr>`).join('')}
+      </tbody></table>
+    </div>
+    <div class="panel">
+      <h2>סקירה נוספת</h2>
+      <table class="checklist"><tbody>
+        <tr><td>•</td><td>סכומים עגולים מעל סף המהותיות</td><td>${R.round}</td></tr>
+        <tr><td>•</td><td>רישומים בשבת</td><td>${R.sat}</td></tr>
+        <tr><td>•</td><td>תנועות שנרשמו אחרי סוף השנה</td><td>${R.late}</td></tr>
+        <tr><td>•</td><td>חוסרים ברצף מספרי הפקודות</td><td>${R.gaps}</td></tr>
+        <tr><td>•</td><td>סכומים גדולים בלי פרטים ובלי אסמכתא</td><td>${R.bare}</td></tr>
+        <tr><td>•</td><td>חשבונות עם תנועה</td><td>${accounts.filter(a => a.lines).length} מתוך ${accounts.length}</td></tr>
+      </tbody></table>
+      <p class="muted">רשומות בקובץ: ${Object.entries(data.counts).map(([k, v]) => `${esc(k)}: ${fmt0(v)}`).join(' · ')}</p>
+    </div>`;
+}
+function renderFindings() {
+  const R = state.result;
+  const checksList = [...new Set(R.findings.map(f => f.check))];
+  const f = state.findingFilter;
+  const list = R.findings.filter(x => f === 'all' || x.sev === f || x.check === f);
+  const sevName = { high: 'חמור', med: 'לבדיקה', low: 'הערה' };
+  $('#tab-findings').innerHTML = `
+    <div class="panel">
+      <div class="toolbar">
+        <select id="findFilter">
+          <option value="all">כל הממצאים (${R.findings.length})</option>
+          <option value="high">חמורים</option><option value="med">לבדיקה</option><option value="low">הערות</option>
+          ${checksList.map(c => `<option value="${esc(c)}">${esc(c)} (${R.findings.filter(x => x.check === c).length})</option>`).join('')}
+        </select>
+        <button id="exportFindings">ייצוא לאקסל (CSV)</button>
+        <span class="muted">לחיצה על שורה פותחת את כרטסת החשבון.</span>
+      </div>
+      ${list.length ? `<table><thead><tr><th>חומרה</th><th>בדיקה</th><th>פירוט</th><th>חשבון</th><th class="num">סכום</th></tr></thead><tbody>
+        ${list.map(x => `<tr class="${x.account ? 'clickable' : ''}" data-account="${esc(x.account || '')}">
+          <td><span class="sev ${x.sev}">${sevName[x.sev]}</span></td><td>${esc(x.check)}</td><td>${esc(x.text)}</td>
+          <td>${esc(x.account || '')}</td><td class="num">${x.amount != null ? fmt(x.amount) : ''}</td></tr>`).join('')}
+      </tbody></table>` : '<div class="empty">אין ממצאים.</div>'}
+    </div>`;
+  $('#findFilter').value = f;
+  $('#findFilter').onchange = e => { state.findingFilter = e.target.value; renderFindings(); };
+  $('#exportFindings').onclick = () => downloadCsv('ממצאי-ביקורת.csv',
+    [['חומרה','בדיקה','פירוט','חשבון','פקודה','סכום'], ...R.findings.map(x => [sevName[x.sev], x.check, x.text, x.account || '', x.txn || '', x.amount ?? ''])]);
+  bindAccountRows('#tab-findings');
+}
+function tbRows() {
+  const adj = adjByAccount();
+  const rows = [...state.result.acc.values()].map(a => {
+    const closing = r2(a.opening + a.mDebit - a.mCredit);
+    const b110 = r2(a.opening + a.debit - a.credit);
+    const ad = adj.get(a.account) || 0;
+    return { ...a, closing, b110, adj: ad, adjusted: r2(closing + ad) };
+  });
+  for (const [k, v] of adj) if (!state.result.acc.has(k)) rows.push({ account: k, name: '(חשבון חדש בפקודה נוספת)', tbCode: '', tbName: '', opening: 0, mDebit: 0, mCredit: 0, closing: 0, b110: 0, adj: v, adjusted: v, missing: true });
+  rows.sort((a, b) => (a.tbCode || '~').localeCompare(b.tbCode || '~', 'he', { numeric: true }) || a.account.localeCompare(b.account, 'he', { numeric: true }));
+  return rows;
+}
+function renderTB() {
+  const rows = tbRows();
+  const groups = new Map();
+  for (const r of rows) { const k = r.tbCode || ''; if (!groups.has(k)) groups.set(k, { name: r.tbName, rows: [] }); groups.get(k).rows.push(r); }
+  const sum = (arr, f) => r2(arr.reduce((s, r) => s + r[f], 0));
+  const cells = r => `<td class="num">${fmt(r.opening)}</td><td class="num">${fmt(r.mDebit)}</td><td class="num">${fmt(r.mCredit)}</td>
+    <td class="num">${fmt(r.closing)}</td><td class="num ${near0(r.closing - r.b110) ? '' : 'diff'}">${r.missing ? '' : fmt(r.b110)}</td>
+    <td class="num">${r.adj ? fmt(r.adj) : ''}</td><td class="num">${fmt(r.adjusted)}</td>`;
+  let html = '';
+  for (const [code, g] of groups) {
+    html += `<tr class="group"><td colspan="2">${esc(code || 'ללא קוד מאזן')} ${esc(g.name || '')}</td>
+      <td class="num">${fmt(sum(g.rows,'opening'))}</td><td class="num">${fmt(sum(g.rows,'mDebit'))}</td><td class="num">${fmt(sum(g.rows,'mCredit'))}</td>
+      <td class="num">${fmt(sum(g.rows,'closing'))}</td><td class="num">${fmt(sum(g.rows,'b110'))}</td><td class="num">${fmt(sum(g.rows,'adj'))}</td><td class="num">${fmt(sum(g.rows,'adjusted'))}</td></tr>`;
+    html += g.rows.map(r => `<tr class="clickable" data-account="${esc(r.account)}"><td>${esc(r.account)}</td><td>${esc(r.name)}</td>${cells(r)}</tr>`).join('');
+  }
+  const tot = { opening: sum(rows,'opening'), mDebit: sum(rows,'mDebit'), mCredit: sum(rows,'mCredit'), closing: sum(rows,'closing'), b110: sum(rows,'b110'), adj: sum(rows,'adj'), adjusted: sum(rows,'adjusted') };
+  $('#tab-tb').innerHTML = `
+    <div class="panel">
+      <div class="toolbar"><button id="exportTB">ייצוא מאזן בוחן (CSV)</button>
+        <span class="muted">"יתרת סגירה" מחושבת מהתנועות. "לפי B110" מחושבת מסיכומי החשבונות בקובץ; הפרש מסומן באדום. "מתואם" כולל את הפקודות הנוספות.</span></div>
+      <table><thead><tr><th>חשבון</th><th>שם</th><th class="num">פתיחה</th><th class="num">חובה</th><th class="num">זכות</th><th class="num">יתרת סגירה</th><th class="num">לפי B110</th><th class="num">פקודות נוספות</th><th class="num">מתואם</th></tr></thead>
+      <tbody>${html}<tr class="total"><td colspan="2">סה"כ (אמור להיות אפס)</td>${['opening','mDebit','mCredit','closing','b110','adj','adjusted'].map(k => `<td class="num ${['opening','closing','b110','adjusted','adj'].includes(k) && !near0(tot[k]) ? 'diff' : ''}">${fmt(tot[k])}</td>`).join('')}</tr></tbody></table>
+    </div>`;
+  $('#exportTB').onclick = () => downloadCsv('מאזן-בוחן.csv',
+    [['קוד מאזן','שם סעיף','חשבון','שם חשבון','פתיחה','חובה','זכות','יתרת סגירה','לפי B110','פקודות נוספות','מתואם'],
+     ...rows.map(r => [r.tbCode, r.tbName, r.account, r.name, r.opening, r2(r.mDebit), r2(r.mCredit), r.closing, r.missing ? '' : r.b110, r.adj, r.adjusted])]);
+  bindAccountRows('#tab-tb');
+}
+function renderLedger() {
+  const R = state.result;
+  const accs = [...R.acc.values()].sort((a, b) => a.account.localeCompare(b.account, 'he', { numeric: true }));
+  if (!state.ledgerAccount || !R.acc.has(state.ledgerAccount)) state.ledgerAccount = (accs.find(a => a.lines) || accs[0] || {}).account || '';
+  const a = R.acc.get(state.ledgerAccount);
+  const moves = state.data.moves.filter(m => m.account === state.ledgerAccount).sort((x, y) => (x.date || '').localeCompare(y.date || '') || x.txn.localeCompare(y.txn, 'he', { numeric: true }));
+  let bal = a ? a.opening : 0;
+  $('#tab-ledger').innerHTML = `
+    <div class="panel">
+      <div class="toolbar">
+        <select id="ledgerSel">${accs.map(x => `<option value="${esc(x.account)}">${esc(x.account)} ${esc(x.name)}${x.lines ? '' : ' (ללא תנועה)'}</option>`).join('')}</select>
+        ${a ? `<span class="muted">קוד מאזן: ${esc(a.tbCode || '—')} ${esc(a.tbName || '')} · פתיחה: ${fmt(a.opening)}</span>` : ''}
+      </div>
+      <table><thead><tr><th>תאריך</th><th>פקודה</th><th>סוג</th><th>אסמכתא</th><th>פרטים</th><th>חשבון נגדי</th><th class="num">חובה</th><th class="num">זכות</th><th class="num">יתרה</th></tr></thead><tbody>
+        <tr><td colspan="8">יתרת פתיחה</td><td class="num">${fmt(bal)}</td></tr>
+        ${moves.map(m => { bal = r2(bal + (m.side === 'D' ? m.amount : -m.amount)); return `<tr><td>${heDate(m.date)}</td><td>${esc(m.txn)}</td><td>${esc(m.type)}</td><td>${esc(m.ref)}</td><td>${esc(m.details)}</td><td>${esc(m.counter)}</td>
+          <td class="num">${m.side === 'D' ? fmt(m.amount) : ''}</td><td class="num">${m.side === 'C' ? fmt(m.amount) : ''}</td><td class="num">${fmt(bal)}</td></tr>`; }).join('')}
+      </tbody></table>
+    </div>`;
+  $('#ledgerSel').value = state.ledgerAccount;
+  $('#ledgerSel').onchange = e => { state.ledgerAccount = e.target.value; renderLedger(); };
+}
+function bindAccountRows(root) {
+  document.querySelectorAll(root + ' tr[data-account]').forEach(tr => tr.addEventListener('click', () => {
+    if (!tr.dataset.account || !state.result.acc.has(tr.dataset.account)) return;
+    state.ledgerAccount = tr.dataset.account; renderLedger(); showTab('ledger');
+  }));
+}
+
+/* Adjustment entries (פקודות נוספות): drafted here, typed into Conto by hand (Conto has no import for them). */
+let draft = null;
+function newDraft() { draft = { date: `${$('#yearInput').value}-12-31`, details: '', lines: [{ account: '', dr: '', cr: '' }, { account: '', dr: '', cr: '' }] }; }
+function renderAdj() {
+  if (!draft) newDraft();
+  const accs = [...state.result.acc.values()].sort((a, b) => a.account.localeCompare(b.account, 'he', { numeric: true }));
+  const dSum = r2(draft.lines.reduce((s, l) => s + (+l.dr || 0), 0)), cSum = r2(draft.lines.reduce((s, l) => s + (+l.cr || 0), 0));
+  const balanced = dSum > 0 && near0(dSum - cSum);
+  const name = k => (state.result.acc.get(k) || {}).name || '';
+  $('#tab-adj').innerHTML = `
+    <div class="panel no-print">
+      <h2>פקודה נוספת חדשה</h2>
+      <datalist id="accList">${accs.map(a => `<option value="${esc(a.account)}">${esc(a.name)}</option>`).join('')}</datalist>
+      <div class="toolbar">
+        <label class="muted">תאריך <input type="date" id="adjDate" value="${esc(draft.date)}"></label>
+        <label class="muted" style="flex:1;min-width:220px">פרטים <input type="text" id="adjDetails" value="${esc(draft.details)}" style="width:100%" placeholder="למשל: הפרשה לחופשה"></label>
+      </div>
+      <table class="adj-lines"><thead><tr><th>חשבון</th><th>שם</th><th class="num">חובה</th><th class="num">זכות</th><th></th></tr></thead><tbody>
+        ${draft.lines.map((l, i) => `<tr>
+          <td><input type="text" list="accList" data-i="${i}" data-f="account" value="${esc(l.account)}"></td>
+          <td class="muted">${esc(name(l.account))}</td>
+          <td><input type="number" step="0.01" min="0" data-i="${i}" data-f="dr" value="${esc(l.dr)}"></td>
+          <td><input type="number" step="0.01" min="0" data-i="${i}" data-f="cr" value="${esc(l.cr)}"></td>
+          <td><button data-del="${i}" title="מחיקת שורה">✕</button></td></tr>`).join('')}
+        <tr class="total"><td colspan="2">סה"כ</td><td class="num">${fmt(dSum)}</td><td class="num">${fmt(cSum)}</td><td></td></tr>
+      </tbody></table>
+      <div class="toolbar" style="margin-top:10px">
+        <button id="addLine">שורה נוספת</button>
+        <button id="saveAdj" class="primary" ${balanced ? '' : 'disabled'}>הוספת הפקודה</button>
+        <span class="balance-msg ${balanced ? 'ok' : 'bad'}">${balanced ? 'הפקודה מאוזנת' : dSum || cSum ? `לא מאוזנת: הפרש ${fmt(dSum - cSum)}` : 'מלאו חשבון וסכום'}</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="toolbar"><h2 style="margin:0">פקודות נוספות (${state.adjustments.length})</h2>
+        <button id="exportAdj" ${state.adjustments.length ? '' : 'disabled'}>ייצוא לאקסל (CSV)</button>
+        <span class="muted">לרישום ידני בקונטו: עריכה ← פקודה נוספת חדשה. ההשפעה מופיעה בעמודת "מתואם" במאזן הבוחן.</span></div>
+      ${state.adjustments.length ? `<table><thead><tr><th>מס'</th><th>תאריך</th><th>פרטים</th><th>חשבון</th><th>שם</th><th class="num">חובה</th><th class="num">זכות</th><th class="no-print"></th></tr></thead><tbody>
+        ${state.adjustments.map(e => e.lines.map((l, j) => `<tr>${j === 0 ? `<td rowspan="${e.lines.length}">${e.no}</td><td rowspan="${e.lines.length}">${heDate(e.date)}</td><td rowspan="${e.lines.length}">${esc(e.details)}</td>` : ''}
+          <td>${esc(l.account)}</td><td>${esc(name(l.account))}</td><td class="num">${l.dr ? fmt(l.dr) : ''}</td><td class="num">${l.cr ? fmt(l.cr) : ''}</td>
+          ${j === 0 ? `<td rowspan="${e.lines.length}" class="no-print"><button data-rm="${e.no}">מחיקה</button></td>` : ''}</tr>`).join('')).join('')}
+      </tbody></table>` : '<div class="empty">עדיין אין פקודות נוספות.</div>'}
+    </div>`;
+  const tab = $('#tab-adj');
+  tab.querySelectorAll('input[data-f]').forEach(inp => inp.addEventListener('change', e => {
+    draft.lines[+e.target.dataset.i][e.target.dataset.f] = e.target.value.trim(); renderAdj();
+  }));
+  $('#adjDate').onchange = e => { draft.date = e.target.value; };
+  $('#adjDetails').oninput = e => { draft.details = e.target.value; };
+  tab.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (draft.lines.length > 2) draft.lines.splice(+b.dataset.del, 1); else draft.lines[+b.dataset.del] = { account: '', dr: '', cr: '' }; renderAdj(); });
+  $('#addLine').onclick = () => { draft.lines.push({ account: '', dr: '', cr: '' }); renderAdj(); };
+  $('#saveAdj').onclick = () => {
+    const lines = draft.lines.filter(l => l.account && (+l.dr || +l.cr)).map(l => ({ account: l.account, dr: r2(+l.dr || 0), cr: r2(+l.cr || 0) }));
+    state.adjustments.push({ no: ++state.adjCounter, date: draft.date, details: draft.details, lines });
+    newDraft(); renderTB(); renderAdj();
+  };
+  tab.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { state.adjustments = state.adjustments.filter(e => e.no !== +b.dataset.rm); renderTB(); renderAdj(); });
+  $('#exportAdj').onclick = () => downloadCsv('פקודות-נוספות.csv',
+    [['מס\' פקודה','תאריך','פרטים','חשבון','שם חשבון','חובה','זכות'], ...state.adjustments.flatMap(e => e.lines.map(l => [e.no, heDate(e.date), e.details, l.account, name(l.account), l.dr || '', l.cr || '']))]);
+}
+
+/* ---------- CSV ---------- */
+function downloadCsv(name, rows) {
+  const csv = '\uFEFF' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Loading ---------- */
+function loadBytes() {
+  if (!state.bytes) return;
+  const sel = $('#encSelect').value;
+  const enc = sel === 'auto' ? detectEncoding(state.bytes) : sel;
+  const data = parseBkmv(decodeBytes(state.bytes, enc), { order: $('#orderSelect').value });
+  const encName = { cp862: 'DOS ישן (CP862)', 'windows-1255': 'Windows (1255)', 'iso-8859-8': 'ISO-8859-8' }[enc];
+  $('#decodeInfo').textContent = `קידוד: ${encName}${sel === 'auto' ? ' (זוהה)' : ''} · סדר אותיות: ${data.visual ? 'הפוך' : 'רגיל'}`;
+  setData(data, state.fileName);
+}
+function setData(data, label) {
+  state.data = data; state.adjustments = []; state.adjCounter = 0; draft = null; state.findingFilter = 'all'; state.ledgerAccount = '';
+  const years = {};
+  for (const m of data.moves) if (m.date) { const y = m.date.slice(0, 4); years[y] = (years[y] || 0) + 1; }
+  const y = Object.entries(years).sort((a, b) => b[1] - a[1])[0];
+  if (y) $('#yearInput').value = y[0];
+  $('#fileInfo').textContent = `${label} · ${fmt0(data.lines)} רשומות`;
+  render();
+}
+$('#fileInput').addEventListener('change', async e => {
+  const files = [...e.target.files];
+  const bk = files.find(f => /bkmvdata/i.test(f.name)) || files.find(f => !/^ini\./i.test(f.name));
+  if (!bk) { alert('לא נמצא קובץ BKMVDATA.TXT'); return; }
+  state.bytes = new Uint8Array(await bk.arrayBuffer());
+  state.fileName = bk.name;
+  loadBytes();
+  e.target.value = '';
+});
+$('#encSelect').onchange = loadBytes;
+$('#orderSelect').onchange = loadBytes;
+$('#yearInput').onchange = render;
+$('#matInput').onchange = render;
+$('#printBtn').onclick = () => window.print();
+function showTab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + t));
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => state.data && showTab(b.dataset.tab));
+
+/* ---------- Demo data: a fictitious company, written as a real BKMVDATA file so it goes through the same parser ---------- */
+const padT = (s, n) => String(s).slice(0, n).padEnd(n);
+const padN = (v, n) => String(v).padStart(n, '0').slice(-n);
+const amt15 = v => (v < 0 ? '-' : '+') + padN(Math.round(Math.abs(v) * 100), 14);
+const ymd = d => d.replace(/-/g, '');
+function buildDemoFile() {
+  const vat = '512345678';
+  const accts = [
+    ['1001', 'קופה ראשית', '110', 'מזומנים ושווי מזומנים', 2500],
+    ['1010', 'בנק לדוגמה חשבון עו"ש', '110', 'מזומנים ושווי מזומנים', 84000],
+    ['2001', 'לקוח א בע"מ', '120', 'לקוחות', 36000],
+    ['2002', 'לקוח ב', '120', 'לקוחות', 12000],
+    ['3001', 'ספק חומרי גלם בע"מ', '310', 'ספקים ונותני שירותים', -41000],
+    ['3002', 'ספק שירותים', '310', 'ספקים ונותני שירותים', -6500],
+    ['3500', 'מע"מ עסקאות', '320', 'מוסדות', 0],
+    ['3510', 'מע"מ תשומות', '320', 'מוסדות', 0],
+    ['4001', 'הכנסות ממכירות', '500', 'הכנסות', 0],
+    ['5001', 'קניות חומרי גלם', '600', 'עלות המכירות', 0],
+    ['6001', 'שכר דירה', '700', 'הוצאות הנהלה וכלליות', 0],
+    ['6002', 'שכר טרחה מקצועי', '700', 'הוצאות הנהלה וכלליות', 0],
+    ['7001', 'עמלות בנק', '800', 'הוצאות מימון', 0],
+    ['8001', 'הון מניות', '900', 'הון עצמי', -1000],
+    ['8002', 'עודפים', '900', 'הון עצמי', -86000],
+    ['9999', 'חשבון מעבר', '', '', 0],
+  ];
+  const lines = []; let recNo = 1;
+  const moves = [];
+  let txn = 0;
+  const entry = (date, type, ref, details, rows, entryDate, keepDay) => {
+    const no = ++txn;
+    if (!keepDay && new Date(date + 'T12:00:00').getDay() === 6) date = date.slice(0, 8) + String(+date.slice(8) - 1).padStart(2, '0'); // business is closed on Saturday
+    rows.forEach(([account, side, amount], i) => moves.push({ no, line: i + 1, date, type, ref, details, account, counter: rows.find(r => r[1] !== side)?.[0] || '', side, amount, entryDate: entryDate || date }));
+  };
+  const sale = (date, cust, net, ref) => entry(date, 'חשבונית', ref, 'חשבונית מס ' + ref, [[cust, 1, r2(net * 1.18)], ['4001', 2, net], ['3500', 2, r2(net * 0.18)]]);
+  const buy = (date, sup, exp, net, ref, details) => entry(date, 'חשבונית ספק', ref, details, [[exp, 1, net], ['3510', 1, r2(net * 0.18)], [sup, 2, r2(net * 1.18)]]);
+  const pay = (date, from, to, amount, ref, details) => entry(date, 'תקבול/תשלום', ref, details, [[to, 1, amount], [from, 2, amount]]);
+  for (let m = 1; m <= 12; m++) {
+    const mm = String(m).padStart(2, '0');
+    sale(`2025-${mm}-05`, '2001', 20000 + m * 750, `${1000 + m}`);
+    sale(`2025-${mm}-17`, '2002', 8000 + m * 310, `${2000 + m}`);
+    buy(`2025-${mm}-09`, '3001', '5001', 11000 + m * 200, `A-${300 + m}`, 'קניית חומרי גלם');
+    buy(`2025-${mm}-01`, '3002', '6001', 6000, `R-${m}`, 'שכר דירה חודש ' + m);
+    pay(`2025-${mm}-25`, '2001', '1010', r2((20000 + m * 750) * 1.18), `ק-${m}`, 'תקבול מלקוח א');
+    pay(`2025-${mm}-27`, '1010', '3001', r2((11000 + m * 200) * 1.18), `ת-${m}`, 'תשלום לספק חומרי גלם');
+    pay(`2025-${mm}-28`, '1010', '7001', 45, '', 'עמלות בנק');
+  }
+  // Deliberate issues for the demo
+  buy('2025-03-14', '3002', '6002', 4500, 'P-77', 'שכר טרחה רואה חשבון');
+  buy('2025-03-14', '3002', '6002', 4500, 'P-77', 'שכר טרחה רואה חשבון');           // duplicate
+  entry('2025-06-07', 'פקודת יומן', 'J-6', 'העברה בין חשבונות', [['1001', 1, 1200], ['1010', 2, 1200]], null, true); // Saturday
+  entry('2024-12-30', 'פקודת יומן', 'J-0', 'הוצאה משנה קודמת', [['6002', 1, 3000], ['3002', 2, 3000]]); // outside year
+  entry('2025-09-10', 'פקודת יומן', 'J-9', 'תיקון סיווג', [['6001', 1, 2500], ['5001', 2, 2400]]);     // unbalanced
+  entry('2025-11-30', 'פקודת יומן', '', '', [['9999', 1, 50000], ['1010', 2, 50000]]);              // round, no details, no B110 tb code
+  entry('2025-12-31', 'פקודת יומן', 'J-12', 'הפרשה לשכר טרחה', [['6002', 1, 7000], ['3002', 2, 7000]], '2026-02-12'); // late posting
+  entry('2025-08-12', 'פקודת יומן', 'J-8', 'הוצאה לא מוגדרת', [['6900', 1, 800], ['1001', 2, 800]]); // account missing in B110
+  txn += 3; // gap in transaction numbers
+  pay('2025-12-29', '1010', '3002', 9000, 'ת-99', 'תשלום לספק שירותים');
+
+  lines.push('A100' + padN(recNo++, 9) + vat + padT('', 95 - 22));
+  for (const m of moves) lines.push(['B100', padN(recNo++, 9), vat, padN(m.no, 10), padN(m.line, 5), padN(1, 8), padT(m.type, 15), padT(m.ref, 20), '000',
+    padT('', 20), '000', padT(m.details, 50), ymd(m.date), ymd(m.date), padT(m.account, 15), padT(m.counter, 15), String(m.side), padT('', 3),
+    amt15(m.amount), amt15(0), padT('', 12), padT('', 10), padT('', 10), padT('', 7), ymd(m.entryDate), padT('demo', 9), padT('', 25)].join(''));
+  for (const [account, name, tb, tbName, opening] of accts) {
+    let d = moves.filter(m => m.account === account && m.side === 1).reduce((s, m) => s + m.amount, 0);
+    const c = moves.filter(m => m.account === account && m.side === 2).reduce((s, m) => s + m.amount, 0);
+    if (account === '2002') d += 1000; // B110 total does not match the ledger
+    lines.push(['B110', padN(recNo++, 9), vat, padT(account, 15), padT(name, 50), padT(tb, 15), padT(tbName, 30), padT('', 50), padT('', 10), padT('', 30),
+      padT('', 8), padT('', 30), padT('', 2), padT('', 15), amt15(opening), amt15(r2(d)), amt15(r2(c)), '0000', padN(0, 9), padT('', 7), amt15(0), padT('', 3), padT('', 16)].join(''));
+  }
+  lines.push('Z900' + padN(recNo++, 9) + vat + padT('', 110 - 22));
+  return lines.join('\r\n') + '\r\n';
+}
+$('#demoBtn').onclick = () => {
+  state.bytes = null;
+  $('#decodeInfo').textContent = 'נתוני דוגמה של חברה פיקטיבית';
+  setData(parseBkmv(buildDemoFile(), { order: 'logical' }), 'נתוני דוגמה: חברה לדוגמה בע"מ, 2025');
+};
+
+// For automated tests only.
+window.auditApp = { parseBkmv, flipVisual, detectEncoding, decodeBytes, buildDemoFile, state };
+</script>
+</body>
+</html>

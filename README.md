@@ -8,6 +8,7 @@ Two mobile-first dashboards for The Bakery Shop, each a single static page hoste
 |---|---|---|
 | Sales | `index.html` | https://sagi1237.github.io/claude-code-dashboard/ |
 | HR Onboarding | `hr.html` | https://sagi1237.github.io/claude-code-dashboard/hr.html |
+| Financial statement audit (Hebrew) | `audit.html` | https://sagi1237.github.io/claude-code-dashboard/audit.html |
 
 The HR dashboard is described in [spec.md](spec.md). Working rules for this repo are in [practice.md](practice.md).
 
@@ -73,3 +74,17 @@ npx http-server -p 8080 .
 ## Host on GitHub Pages
 
 Push the repository, then in **Settings → Pages** choose the `main` branch and the `/ (root)` folder.
+
+## Financial Statement Audit Screen (`audit.html`)
+
+A Hebrew, right-to-left screen for auditing a client's books alongside the Conto accounting program. It reads the uniform-structure file (מבנה אחיד, `BKMVDATA.TXT`) that Conto imports. The file is read in the browser only and is never uploaded; reloading the page clears everything.
+
+- **Loading:** choose `BKMVDATA.TXT`, or tap "נתוני דוגמה" for a fictitious company with deliberate errors. Hebrew encoding (old DOS CP862, Windows-1255, ISO-8859-8) and reversed letter order are detected automatically and can be set by hand.
+- **Checks:** record lengths (B100 = 317, B110 = 376), total debit equals credit, unbalanced entries, account totals (B110) against the sum of movements (B100), accounts missing from the account list or without a trial balance code, opening balances, dates outside the tax year, possible duplicates, Saturday entries, entries posted after year end, large round amounts, gaps in entry numbers, and large amounts without details or reference.
+- **Trial balance:** grouped by trial balance code, with closing balance from movements, the B110 balance (differences in red), extra entries and the adjusted balance.
+- **Ledger:** tap an account in the trial balance or findings to see its movements and running balance.
+- **Extra entries (פקודות נוספות):** draft balanced adjustment entries; they show in the adjusted trial balance. Conto cannot import them, so they are typed into Conto by hand (עריכה ← פקודה נוספת חדשה).
+- **Export:** findings, trial balance and extra entries to CSV (opens in Excel).
+
+Tested with the demo data and with a generated DOS-encoded, reversed-order file. Not yet tested against a real client file.
+
